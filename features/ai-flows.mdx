@@ -1,0 +1,218 @@
+---
+title: "AI Flows (Automation Workflows)"
+description: "Intelligent candidate processing and decision automation with visual workflow builders"
+---
+
+# AI Flows (Automation Workflows)
+
+Cook'd's AI Flow system enables sophisticated automation of candidate processing through visual workflow builders, allowing you to create intelligent, conditional logic that processes candidates efficiently while maintaining quality control.
+
+## Flow Architecture
+
+### Visual Flow Builder
+
+**Drag-and-Drop Interface**
+Cook'd provides an intuitive visual interface for creating complex workflows:
+
+- **Node-Based System**: Drag and drop different types of nodes to build workflows
+- **Visual Connections**: Connect nodes with visual lines to define flow logic
+- **Real-Time Preview**: See workflow execution paths as you build
+- **Template Library**: Start with pre-built templates for common scenarios
+
+**Node Types Available**
+<Columns cols={2}>
+  <Card title="Screener Nodes" icon="filter">
+    Apply resume screening criteria and evaluation logic
+  </Card>
+  <Card title="Decision Nodes" icon="code-branch">
+    Branch workflows based on conditions and candidate attributes
+  </Card>
+  <Card title="Action Nodes" icon="play">
+    Execute actions like email sending, stage changes, or integrations
+  </Card>
+  <Card title="Wait Nodes" icon="clock">
+    Add delays or wait for external events before continuing
+  </Card>
+</Columns>
+
+### Conditional Logic
+
+**Advanced Branching**
+- **IF/THEN/ELSE Logic**: Create conditional paths based on candidate attributes
+- **Multiple Conditions**: Combine multiple criteria with AND/OR logic
+- **Score-Based Routing**: Route candidates based on screening scores
+- **Custom Attributes**: Use any candidate field for decision making
+
+### Multi-Stage Processing
+
+**Sequential Screening**
+- **Primary Screening**: Initial qualification and basic requirements
+- **Secondary Screening**: Detailed evaluation with role-specific criteria
+- **Final Screening**: Advanced assessment including cultural fit
+- **Continuous Evaluation**: Ongoing assessment as new information becomes available
+
+## Flow Execution Engine
+
+### Candidate Processing Pipeline
+
+**Automated Evaluation**
+The flow execution engine processes candidates through defined workflows with:
+
+- **Parallel Processing**: Handle multiple candidates simultaneously
+- **Error Handling**: Robust error recovery and retry mechanisms
+- **State Management**: Track candidate progress through workflow stages
+- **Performance Optimization**: Efficient processing for high-volume scenarios
+
+**Processing Flow**
+<Steps>
+<Step title="Trigger Event">
+Candidate application or manual trigger initiates workflow execution
+</Step>
+
+<Step title="Initial Evaluation">
+Run primary screening criteria and boolean filters
+</Step>
+
+<Step title="Conditional Routing">
+Route candidate based on evaluation results and defined conditions
+</Step>
+
+<Step title="Action Execution">
+Execute defined actions (emails, stage changes, integrations)
+</Step>
+
+<Step title="Completion & Logging">
+Log all actions and update candidate status in system
+</Step>
+</Steps>
+
+### Batch Operations
+
+**Bulk Processing**
+- **Candidate Batches**: Process multiple candidates through workflows simultaneously
+- **Scheduled Execution**: Run workflows on defined schedules (daily, weekly, etc.)
+- **Bulk Actions**: Apply actions to multiple candidates meeting specific criteria
+- **Performance Monitoring**: Track processing times and success rates
+
+## Available Actions
+
+### Shortlist Management
+
+**Automated Shortlisting**
+- **Add to Shortlist**: Automatically add high-scoring candidates
+- **Remove from Shortlist**: Remove candidates who don't meet updated criteria
+- **Shortlist Categories**: Organize candidates into different shortlist types
+- **Priority Scoring**: Assign priority levels within shortlists
+
+### Stage Progression
+
+**Automated Pipeline Movement**
+- **Stage Advancement**: Move candidates through hiring pipeline stages
+- **Conditional Progression**: Advance based on specific criteria
+- **Stage Skipping**: Skip stages for exceptional candidates
+- **Rollback Logic**: Move candidates back if conditions change
+
+### Email Automation
+
+**Personalized Communications**
+- **Dynamic Content**: Personalize emails with candidate and job data
+- **Template Library**: Use pre-built templates for common scenarios
+- **A/B Testing**: Test different email versions for optimization
+- **Delivery Tracking**: Monitor open rates, click rates, and responses
+
+### Disqualification Management
+
+**Automated Rejection**
+- **Respectful Communication**: Send personalized rejection emails
+- **Feedback Provision**: Include constructive feedback when appropriate
+- **Future Consideration**: Tag candidates for future opportunities
+- **Compliance Tracking**: Maintain records for legal compliance
+
+### External System Sync
+
+**ATS Synchronization**
+- **Real-Time Updates**: Push candidate status changes immediately
+- **Bulk Synchronization**: Sync large batches of candidate data
+- **Custom Field Mapping**: Map Cook'd data to ATS custom fields
+- **Bidirectional Sync**: Keep data consistent across systems
+
+## Workflow Templates
+
+### Pre-Built Templates
+
+**Engineering Roles**
+- **Frontend Developer Flow**: React/Vue.js specific screening and routing
+- **Backend Developer Flow**: API and database experience evaluation
+- **Full-Stack Flow**: Comprehensive technical assessment workflow
+- **DevOps Engineer Flow**: Infrastructure and automation focus
+
+**Product & Design**
+- **Product Manager Flow**: Strategy and execution experience evaluation
+- **UX Designer Flow**: Portfolio and design thinking assessment
+- **Product Designer Flow**: Combined UX/UI and product sense evaluation
+
+**Sales & Marketing**
+- **Account Executive Flow**: Sales experience and quota achievement focus
+- **Marketing Manager Flow**: Campaign and growth experience evaluation
+- **Customer Success Flow**: Relationship management and retention focus
+
+### Custom Template Creation
+
+**Template Builder**
+1. **Start with Base**: Choose from existing templates or start blank
+2. **Define Stages**: Set up evaluation stages and criteria
+3. **Add Conditions**: Configure conditional logic and routing
+4. **Set Actions**: Define actions for each workflow path
+5. **Test & Validate**: Run test scenarios before going live
+6. **Save & Share**: Save as template for team use
+
+## Activity Logging
+
+### Comprehensive Audit Trail
+
+**Complete Activity History**
+- **Action Logging**: Every workflow action is logged with timestamp
+- **Decision Tracking**: Record all conditional logic decisions and outcomes
+- **User Attribution**: Track which team member created or modified workflows
+- **System Events**: Log all automated actions and system interactions
+
+### Compliance & Reporting
+
+**Legal Compliance**
+- **GDPR Compliance**: Track data processing and provide deletion capabilities
+- **EEOC Reporting**: Generate reports for equal employment opportunity compliance
+- **Audit Preparation**: Maintain detailed records for legal and compliance audits
+- **Data Retention**: Configurable retention policies for different data types
+
+## Best Practices
+
+### Workflow Design
+
+**Start Simple**
+1. **Linear Flows First**: Begin with simple, linear workflows before adding complexity
+2. **Test Thoroughly**: Use test candidates to validate workflow logic
+3. **Monitor Performance**: Track success rates and processing times
+4. **Iterate Quickly**: Make small adjustments based on initial results
+
+### Conditional Logic Best Practices
+
+**Effective Branching**
+- **Clear Conditions**: Use specific, measurable criteria for decisions
+- **Avoid Over-Complexity**: Limit nested conditions to maintain readability
+- **Default Paths**: Always provide fallback paths for unexpected scenarios
+- **Regular Review**: Periodically review and update conditional logic
+
+<Note>
+**Pro Tip**: Start with simple workflows and gradually add complexity. Monitor performance closely and be prepared to adjust based on real-world usage patterns.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Technical Interviews" icon="code" href="/features/technical-interviews">
+    Set up interactive technical assessments in your workflows
+  </Card>
+  <Card title="Workflow Configuration" icon="gear" href="/configuration/workflows">
+    Detailed guide to configuring and optimizing workflows
+  </Card>
+</CardGroup>

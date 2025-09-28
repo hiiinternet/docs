@@ -1,0 +1,746 @@
+---
+title: "Integrations Configuration"
+description: "Complete guide to connecting Cook'd with your existing recruiting tools and systems"
+---
+
+# Integrations Configuration
+
+This guide covers how to set up and configure Cook'd's integrations with popular ATS platforms, communication tools, and other recruiting systems to create a seamless workflow.
+
+## ATS Integrations
+
+### Greenhouse Integration
+
+**Setup Process**
+
+<Steps>
+<Step title="Generate API Key">
+1. Log into your Greenhouse account
+2. Navigate to Configure → Dev Center → API Credential Management
+3. Create a new API key with the following permissions:
+   - Candidates: Read, Write
+   - Jobs: Read
+   - Applications: Read, Write
+   - Custom Fields: Read, Write
+</Step>
+
+<Step title="Configure Webhook">
+Set up webhooks to receive real-time updates:
+```json
+{
+  "webhook_url": "https://api.cookd.dev/webhooks/greenhouse",
+  "events": [
+    "candidate_created",
+    "application_created", 
+    "candidate_stage_changed",
+    "interview_scheduled"
+  ],
+  "authentication": {
+    "type": "basic_auth",
+    "username": "cookd_webhook",
+    "password": "your_webhook_secret"
+  }
+}
+```
+</Step>
+
+<Step title="Field Mapping">
+Map Cook'd data to Greenhouse custom fields:
+```json
+{
+  "fieldMapping": {
+    "screening_score": {
+      "greenhouse_field": "custom_field_123456",
+      "field_name": "AI Screening Score",
+      "field_type": "number"
+    },
+    "signal_breakdown": {
+      "greenhouse_field": "custom_field_123457", 
+      "field_name": "Signal Analysis",
+      "field_type": "long_text"
+    },
+    "ai_reasoning": {
+      "greenhouse_field": "custom_field_123458",
+      "field_name": "AI Evaluation Reasoning", 
+      "field_type": "long_text"
+    }
+  }
+}
+```
+</Step>
+
+<Step title="Test Integration">
+Verify the integration with a test candidate:
+1. Create a test application in Greenhouse
+2. Trigger Cook'd screening workflow
+3. Verify data appears in Greenhouse custom fields
+4. Check webhook delivery logs
+</Step>
+</Steps>
+
+**Advanced Configuration**
+
+**Bidirectional Sync**
+```typescript
+interface GreenhouseSync {
+  syncDirection: "bidirectional";
+  syncFrequency: "real_time";
+  conflictResolution: "cookd_wins" | "greenhouse_wins" | "manual_review";
+  syncFields: {
+    fromCookd: [
+      "screening_score",
+      "signal_breakdown", 
+      "workflow_status",
+      "ai_notes"
+    ];
+    fromGreenhouse: [
+      "interview_feedback",
+      "hiring_manager_notes",
+      "offer_status",
+      "rejection_reason"
+    ];
+  };
+}
+```
+
+**Stage Mapping**
+```json
+{
+  "stageMapping": {
+    "cookd_screening_passed": "greenhouse_phone_screen",
+    "cookd_technical_passed": "greenhouse_onsite",
+    "cookd_rejected": "greenhouse_rejected",
+    "cookd_on_hold": "greenhouse_hold"
+  },
+  "autoStageProgression": true,
+  "requireApproval": false
+}
+```
+
+### Workable Integration
+
+**API Configuration**
+```json
+{
+  "workable": {
+    "subdomain": "your_company",
+    "accessToken": "your_workable_access_token",
+    "apiVersion": "v3",
+    "rateLimiting": {
+      "requestsPerMinute": 100,
+      "burstLimit": 20
+    }
+  }
+}
+```
+
+**Candidate Sync Setup**
+```typescript
+interface WorkableSync {
+  candidateFields: {
+    "cookd_screening_score": {
+      "workable_field": "custom_screening_score",
+      "type": "number",
+      "required": false
+    },
+    "cookd_signals": {
+      "workable_field": "custom_ai_analysis", 
+      "type": "text",
+      "required": false
+    }
+  };
+  jobSync: {
+    "syncJobPostings": true,
+    "syncApplications": true,
+    "syncCandidateNotes": true
+  };
+}
+```
+
+### Ashby Integration
+
+**OAuth Setup**
+```json
+{
+  "ashby": {
+    "clientId": "your_ashby_client_id",
+    "clientSecret": "your_ashby_client_secret", 
+    "redirectUri": "https://app.cookd.dev/integrations/ashby/callback",
+    "scopes": [
+      "candidates:read",
+      "candidates:write",
+      "applications:read",
+      "jobs:read",
+      "custom_fields:write"
+    ]
+  }
+}
+```
+
+**Real-Time Sync Configuration**
+```typescript
+interface AshbyRealTimeSync {
+  webhooks: {
+    candidateCreated: "https://api.cookd.dev/webhooks/ashby/candidate";
+    applicationSubmitted: "https://api.cookd.dev/webhooks/ashby/application";
+    stageChanged: "https://api.cookd.dev/webhooks/ashby/stage";
+  };
+  syncSettings: {
+    immediateSync: true;
+    batchSize: 25;
+    retryAttempts: 3;
+    backoffStrategy: "exponential";
+  };
+}
+```
+
+## Communication Integrations
+
+### Email Service Integration
+
+**SendGrid Configuration**
+```json
+{
+  "sendgrid": {
+    "apiKey": "your_sendgrid_api_key",
+    "fromEmail": "recruiting@yourcompany.com",
+    "fromName": "Your Company Recruiting",
+    "templates": {
+      "screening_passed": "d-1234567890abcdef",
+      "screening_failed": "d-abcdef1234567890",
+      "interview_invitation": "d-567890abcdef1234"
+    },
+    "trackingSettings": {
+      "clickTracking": true,
+      "openTracking": true,
+      "subscriptionTracking": false
+    }
+  }
+}
+```
+
+**Email Template Management**
+```handlebars
+<!-- Dynamic email template -->
+{
+  "templateId": "screening_passed",
+  "subject": "Next steps for {{job_title}} at {{company_name}}",
+  "htmlContent": `
+    <h1>Hi {{candidate_name}},</h1>
+    
+    <p>Great news! Your application for {{job_title}} has passed our initial screening.</p>
+    
+    <div class="score-section">
+      <h3>Your Screening Results:</h3>
+      <p><strong>Overall Score:</strong> {{screening_score}}%</p>
+      
+      {{#if strong_signals}}
+      <p><strong>Key Strengths:</strong></p>
+      <ul>
+        {{#each strong_signals}}
+        <li>{{this}}</li>
+        {{/each}}
+      </ul>
+      {{/if}}
+    </div>
+    
+    <div class="next-steps">
+      <h3>What's Next:</h3>
+      <ol>
+        <li>Technical assessment (45 minutes)</li>
+        <li>Phone screen with hiring manager</li>
+        <li>Final interview round</li>
+      </ol>
+    </div>
+    
+    <p>We'll be in touch within 2 business days with next steps.</p>
+    
+    <p>Best regards,<br>{{recruiter_name}}</p>
+  `,
+  "personalizations": [
+    "candidate_name",
+    "job_title", 
+    "company_name",
+    "screening_score",
+    "strong_signals",
+    "recruiter_name"
+  ]
+}
+```
+
+### Slack Integration
+
+**Workspace Setup**
+```json
+{
+  "slack": {
+    "workspaceUrl": "https://yourcompany.slack.com",
+    "botToken": "xoxb-your-bot-token",
+    "channels": {
+      "recruiting_alerts": "#recruiting",
+      "engineering_hiring": "#engineering-hiring", 
+      "high_priority": "#urgent-hiring",
+      "system_alerts": "#cookd-alerts"
+    }
+  }
+}
+```
+
+**Notification Configuration**
+```typescript
+interface SlackNotifications {
+  triggers: [
+    {
+      event: "high_score_candidate";
+      condition: "screening_score >= 90";
+      channel: "#engineering-hiring";
+      message: "🌟 Exceptional candidate: {{candidate_name}} scored {{screening_score}}% for {{job_title}}";
+      actions: [
+        {
+          text: "View Profile",
+          url: "{{candidate_profile_url}}"
+        },
+        {
+          text: "Schedule Interview", 
+          action: "schedule_interview"
+        }
+      ];
+    },
+    {
+      event: "workflow_error";
+      channel: "#cookd-alerts";
+      message: "⚠️ Workflow error: {{error_message}} in {{workflow_name}}";
+      priority: "high";
+    }
+  ];
+}
+```
+
+**Interactive Slack Commands**
+```json
+{
+  "slashCommands": {
+    "/cookd-search": {
+      "description": "Search candidates directly from Slack",
+      "usage": "/cookd-search React developers in San Francisco",
+      "response_type": "ephemeral"
+    },
+    "/cookd-status": {
+      "description": "Check workflow status for a candidate",
+      "usage": "/cookd-status candidate_id_12345",
+      "response_type": "in_channel"
+    }
+  }
+}
+```
+
+### Microsoft Teams Integration
+
+**Teams App Configuration**
+```json
+{
+  "teamsApp": {
+    "appId": "your_teams_app_id",
+    "tenantId": "your_tenant_id",
+    "clientSecret": "your_client_secret",
+    "channels": {
+      "recruiting_team": "19:recruiting-team-channel-id",
+      "engineering_hiring": "19:engineering-hiring-channel-id"
+    }
+  }
+}
+```
+
+## GitHub Integration
+
+### Repository Access Setup
+
+**GitHub App Configuration**
+```json
+{
+  "github": {
+    "appId": "123456",
+    "privateKey": "-----BEGIN RSA PRIVATE KEY-----\n...",
+    "installationId": "12345678",
+    "permissions": {
+      "contents": "read",
+      "metadata": "read",
+      "pull_requests": "read"
+    }
+  }
+}
+```
+
+**Code Review Scenario Setup**
+```typescript
+interface GitHubCodeReview {
+  repositories: [
+    {
+      owner: "your_company";
+      repo: "frontend_app";
+      scenarios: [
+        {
+          name: "React Performance Issues";
+          pullRequest: 123;
+          focusAreas: ["performance", "memory_leaks", "optimization"];
+        },
+        {
+          name: "Security Vulnerabilities";
+          pullRequest: 124; 
+          focusAreas: ["xss", "sql_injection", "auth_bypass"];
+        }
+      ];
+    }
+  ];
+  candidateAccess: {
+    temporaryAccess: true;
+    accessDuration: "2_hours";
+    restrictedView: true;
+  };
+}
+```
+
+## Calendar Integrations
+
+### Google Calendar
+
+**Service Account Setup**
+```json
+{
+  "googleCalendar": {
+    "serviceAccountEmail": "cookd-calendar@your-project.iam.gserviceaccount.com",
+    "privateKey": "-----BEGIN PRIVATE KEY-----\n...",
+    "calendarId": "recruiting@yourcompany.com",
+    "timeZone": "America/Los_Angeles"
+  }
+}
+```
+
+**Interview Scheduling**
+```typescript
+interface InterviewScheduling {
+  defaultSettings: {
+    duration: 60; // minutes
+    bufferTime: 15; // minutes between interviews
+    workingHours: {
+      start: "09:00";
+      end: "17:00";
+      timezone: "America/Los_Angeles";
+    };
+    blackoutDates: ["2024-12-25", "2024-01-01"];
+  };
+  interviewTypes: {
+    phone_screen: {
+      duration: 30;
+      location: "Phone/Video Call";
+      attendees: ["hiring_manager"];
+    };
+    technical_interview: {
+      duration: 90;
+      location: "Conference Room A / Zoom";
+      attendees: ["tech_lead", "senior_engineer"];
+    };
+  };
+}
+```
+
+### Outlook Integration
+
+**Microsoft Graph API Setup**
+```json
+{
+  "outlook": {
+    "clientId": "your_azure_app_client_id",
+    "clientSecret": "your_client_secret",
+    "tenantId": "your_tenant_id",
+    "scopes": [
+      "https://graph.microsoft.com/Calendars.ReadWrite",
+      "https://graph.microsoft.com/User.Read"
+    ]
+  }
+}
+```
+
+## Analytics Integrations
+
+### Mixpanel Integration
+
+**Event Tracking Setup**
+```json
+{
+  "mixpanel": {
+    "projectToken": "your_mixpanel_token",
+    "apiSecret": "your_api_secret",
+    "events": {
+      "candidate_screened": {
+        "properties": [
+          "job_id",
+          "screening_score", 
+          "signals_used",
+          "processing_time"
+        ]
+      },
+      "workflow_completed": {
+        "properties": [
+          "workflow_id",
+          "candidate_id",
+          "final_action",
+          "total_duration"
+        ]
+      }
+    }
+  }
+}
+```
+
+### Google Analytics
+
+**GA4 Configuration**
+```typescript
+interface GoogleAnalytics {
+  measurementId: "G-XXXXXXXXXX";
+  events: {
+    job_application: {
+      parameters: {
+        job_title: string;
+        source: string;
+        candidate_id: string;
+      };
+    };
+    screening_completed: {
+      parameters: {
+        score: number;
+        passed: boolean;
+        signals_count: number;
+      };
+    };
+  };
+}
+```
+
+## Custom API Integrations
+
+### Webhook Configuration
+
+**Outbound Webhooks**
+```json
+{
+  "webhooks": {
+    "candidate_screened": {
+      "url": "https://your-system.com/webhooks/candidate-screened",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer your_api_token",
+        "Content-Type": "application/json"
+      },
+      "payload": {
+        "candidate_id": "{{candidate_id}}",
+        "screening_score": "{{screening_score}}",
+        "signals": "{{signal_breakdown}}",
+        "timestamp": "{{timestamp}}"
+      },
+      "retryPolicy": {
+        "maxRetries": 3,
+        "backoffStrategy": "exponential"
+      }
+    }
+  }
+}
+```
+
+**Inbound Webhook Handlers**
+```typescript
+interface InboundWebhook {
+  endpoint: "/webhooks/external-system";
+  authentication: {
+    type: "hmac_sha256";
+    secret: "your_webhook_secret";
+  };
+  eventHandlers: {
+    "candidate.updated": (payload) => {
+      // Update candidate data in Cook'd
+      updateCandidate(payload.candidate_id, payload.updates);
+    };
+    "interview.scheduled": (payload) => {
+      // Trigger post-interview workflow
+      triggerWorkflow("post_interview", payload.candidate_id);
+    };
+  };
+}
+```
+
+### REST API Integration
+
+**Custom System Integration**
+```typescript
+interface CustomAPIIntegration {
+  baseUrl: "https://your-custom-system.com/api/v1";
+  authentication: {
+    type: "oauth2";
+    clientId: "your_client_id";
+    clientSecret: "your_client_secret";
+    tokenUrl: "https://your-custom-system.com/oauth/token";
+  };
+  endpoints: {
+    createCandidate: {
+      method: "POST";
+      path: "/candidates";
+      mapping: {
+        name: "candidate.full_name";
+        email: "candidate.email";
+        resume_url: "candidate.resume_url";
+        screening_score: "cookd.screening_score";
+      };
+    };
+    updateCandidateStatus: {
+      method: "PUT";
+      path: "/candidates/{id}/status";
+      mapping: {
+        status: "cookd.workflow_status";
+        notes: "cookd.ai_reasoning";
+      };
+    };
+  };
+}
+```
+
+## Integration Monitoring
+
+### Health Checks
+
+**Integration Status Monitoring**
+```typescript
+interface IntegrationHealth {
+  healthChecks: {
+    greenhouse: {
+      endpoint: "https://harvest.greenhouse.io/v1/users";
+      method: "GET";
+      expectedStatus: 200;
+      timeout: 5000;
+      frequency: "5_minutes";
+    };
+    sendgrid: {
+      endpoint: "https://api.sendgrid.com/v3/user/profile";
+      method: "GET";
+      expectedStatus: 200;
+      timeout: 3000;
+      frequency: "10_minutes";
+    };
+  };
+  alerting: {
+    channels: ["#cookd-alerts"];
+    escalation: {
+      after: "15_minutes";
+      to: ["engineering-oncall@yourcompany.com"];
+    };
+  };
+}
+```
+
+### Error Handling
+
+**Retry Logic**
+```json
+{
+  "retryPolicy": {
+    "maxRetries": 3,
+    "backoffStrategy": "exponential",
+    "baseDelay": 1000,
+    "maxDelay": 30000,
+    "retryableErrors": [
+      "timeout",
+      "rate_limit",
+      "server_error"
+    ],
+    "nonRetryableErrors": [
+      "authentication_error",
+      "invalid_request",
+      "not_found"
+    ]
+  }
+}
+```
+
+**Circuit Breaker Pattern**
+```typescript
+interface CircuitBreaker {
+  failureThreshold: 5; // Number of failures before opening circuit
+  recoveryTimeout: 60000; // Time before attempting to close circuit
+  monitoringWindow: 300000; // Time window for failure counting
+  onOpen: () => {
+    // Fallback behavior when circuit is open
+    console.log("Integration circuit breaker opened");
+    notifyTeam("Integration temporarily disabled");
+  };
+  onClose: () => {
+    // Behavior when circuit closes
+    console.log("Integration circuit breaker closed");
+    notifyTeam("Integration restored");
+  };
+}
+```
+
+## Security Considerations
+
+### API Security
+
+**Authentication Best Practices**
+- **API Keys**: Store securely, rotate regularly, use least privilege
+- **OAuth Tokens**: Implement proper token refresh and revocation
+- **Webhook Signatures**: Verify webhook authenticity using HMAC
+- **Rate Limiting**: Implement client-side rate limiting to prevent abuse
+
+**Data Protection**
+```typescript
+interface SecurityConfig {
+  encryption: {
+    atRest: "AES-256";
+    inTransit: "TLS-1.3";
+    keyRotation: "quarterly";
+  };
+  dataRetention: {
+    candidateData: "7_years";
+    integrationLogs: "1_year";
+    errorLogs: "6_months";
+  };
+  compliance: {
+    gdpr: true;
+    ccpa: true;
+    soc2: true;
+  };
+}
+```
+
+## Troubleshooting
+
+### Common Issues
+
+**Authentication Failures**
+- **Symptoms**: 401/403 errors, failed API calls
+- **Solutions**: Verify API keys, check token expiration, validate permissions
+- **Prevention**: Implement token refresh, monitor authentication status
+
+**Rate Limiting**
+- **Symptoms**: 429 errors, delayed processing
+- **Solutions**: Implement backoff, reduce request frequency, upgrade API limits
+- **Prevention**: Monitor usage, implement client-side rate limiting
+
+**Data Sync Issues**
+- **Symptoms**: Missing data, outdated information, sync conflicts
+- **Solutions**: Implement conflict resolution, add data validation, manual sync triggers
+- **Prevention**: Regular sync health checks, data integrity monitoring
+
+<Warning>
+**Security Note**: Always use secure methods to store API keys and secrets. Never commit credentials to version control. Use environment variables or secure key management systems.
+</Warning>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Best Practices" icon="lightbulb" href="/best-practices/screening-setup">
+    Learn optimization strategies for your integrated recruiting pipeline
+  </Card>
+  <Card title="Technical Architecture" icon="gear" href="/technical/architecture-overview">
+    Understand Cook'd's technical architecture and integration patterns
+  </Card>
+</CardGroup>

@@ -1,0 +1,230 @@
+---
+title: "Resume Screeners"
+description: "AI-powered automated candidate evaluation with customizable criteria and intelligent scoring"
+---
+
+# Resume Screeners
+
+Cook'd's resume screening system uses sophisticated AI models to automatically evaluate candidates against customizable criteria, providing detailed reasoning and consistent scoring to streamline your initial candidate review process.
+
+## Core Screening System
+
+### AI-Powered Evaluation
+
+**Intelligent Assessment**
+Cook'd's AI screening engine evaluates candidates using advanced language models that understand context, experience relevance, and skill alignment. The system provides:
+
+- **Contextual Understanding**: AI comprehends nuanced experience and skill descriptions
+- **Consistent Evaluation**: Standardized scoring eliminates human bias and inconsistency
+- **Detailed Reasoning**: Each evaluation includes specific explanations for scoring decisions
+- **Continuous Learning**: System improves accuracy based on your hiring outcomes
+
+### Scoring System
+
+**4-Point Scale Evaluation**
+Each candidate receives a score based on a standardized scale:
+
+<Columns cols={2}>
+  <Card title="Strong Yes (10 points)" icon="star">
+    Exceptional candidate who exceeds requirements and demonstrates outstanding qualifications
+  </Card>
+  <Card title="Yes (7 points)" icon="thumbs-up">
+    Strong candidate who meets requirements and shows good potential for success
+  </Card>
+  <Card title="No (3 points)" icon="thumbs-down">
+    Candidate who doesn't meet key requirements but may have some relevant experience
+  </Card>
+  <Card title="Hard No (0 points)" icon="x">
+    Candidate who clearly doesn't meet basic requirements or has significant gaps
+  </Card>
+</Columns>
+
+**Weighted Scoring**
+- **Configurable Weights**: Assign different importance levels to various criteria
+- **Threshold Settings**: Set minimum scores for automatic pass/fail decisions
+- **Normalization**: Scores are normalized across different evaluation criteria
+- **Audit Trails**: Complete history of scoring decisions and reasoning
+
+## Signals & Calibrators
+
+### Experience Signals
+
+**Technical Skills Evaluation**
+- **Programming Languages**: Proficiency assessment in specific technologies
+- **Framework Experience**: React, Angular, Vue.js, Django, Rails, etc.
+- **Tool Proficiency**: Docker, Kubernetes, AWS, Git, CI/CD pipelines
+- **Architecture Knowledge**: Microservices, distributed systems, database design
+
+**Role Relevance Assessment**
+- **Years of Experience**: Total and role-specific experience calculations
+- **Career Progression**: Leadership growth and responsibility increases
+- **Industry Experience**: Relevant sector knowledge and domain expertise
+- **Project Complexity**: Scale and complexity of previous projects
+
+### Dream Company Signals
+
+**Company Experience Evaluation**
+Cook'd automatically detects and scores candidates based on their previous company experience:
+
+**Y Combinator Portfolio (2,000+ companies tracked)**
+- Automatic detection of YC alumni across all batches
+- Scoring based on company stage and success metrics
+- Consideration of role and tenure at YC companies
+
+**Top Tech Companies**
+- **FAANG**: Facebook/Meta, Apple, Amazon, Netflix, Google
+- **Unicorns**: Stripe, Airbnb, Uber, SpaceX, Databricks
+- **High-Growth Startups**: Fast-growing companies with strong engineering cultures
+
+## Boolean Filters
+
+### Pre-Built Signals
+
+Cook'd provides comprehensive boolean signals for common recruiting criteria:
+
+### Company Signals
+
+**Y Combinator Portfolio**
+- Automatic detection of 2,000+ YC companies across all batches
+- Includes current and acquired YC companies
+- Considers role level and tenure at YC companies
+
+**Top Tech Companies**
+- **FAANG**: Meta, Apple, Amazon, Netflix, Google/Alphabet
+- **Tier 1 Tech**: Microsoft, Tesla, Salesforce, Adobe, Nvidia
+- **Unicorns**: Stripe, SpaceX, Databricks, Figma, Notion
+
+### Education Signals
+
+**Top Engineering Schools**
+- **Elite CS Programs**: MIT, Stanford, Carnegie Mellon, Berkeley, Caltech
+- **Strong Engineering**: Georgia Tech, UIUC, University of Washington, Cornell
+- **International**: University of Toronto, ETH Zurich, IIT, Tsinghua
+
+**Ivy League & Prestigious Universities**
+- **Ivy League**: Harvard, Yale, Princeton, Columbia, Penn, Dartmouth, Brown, Cornell
+- **Top Liberal Arts**: Williams, Amherst, Swarthmore, Pomona
+- **International Prestigious**: Oxford, Cambridge, Imperial College London
+
+### Achievement Signals
+
+**Athletic Achievement**
+- **D1 Athletes**: Division 1 athletic participation across all sports
+- **Professional Sports**: Former professional or semi-professional athletes
+- **Olympic Participation**: Olympic Games participants and medalists
+
+**Academic Competition**
+- **Math Olympiad**: International Mathematical Olympiad participants
+- **Programming Contests**: ACM ICPC, TopCoder, Codeforces high rankings
+- **Science Competitions**: Intel Science Fair, Google Science Fair winners
+
+### Technical Signals
+
+**GitHub Integration**
+- **Contribution Analysis**: Commit frequency, repository quality, language diversity
+- **Project Assessment**: Personal projects, contributions to popular repositories
+- **Code Quality**: Code review participation, documentation quality
+- **Community Engagement**: Issue participation, pull request reviews
+
+**Skills Assessment**
+- **Technology Stack**: Proficiency in specific programming languages and frameworks
+- **Years of Experience**: Calculated based on resume analysis and project history
+- **Certification**: Professional certifications (AWS, Google Cloud, Microsoft Azure)
+- **Specialization**: Frontend, backend, full-stack, DevOps, data science
+
+## Resume Processing Pipeline
+
+### Automated Processing Flow
+
+<Steps>
+<Step title="Resume Parsing">
+Extract structured data from resumes including experience, education, skills, and contact information
+</Step>
+
+<Step title="Signal Evaluation">
+Evaluate candidate against all configured signals and boolean filters
+</Step>
+
+<Step title="Score Calculation">
+Calculate weighted scores and normalize across different evaluation criteria
+</Step>
+
+<Step title="Pass/Fail Determination">
+Apply threshold logic to determine if candidate meets minimum requirements
+</Step>
+
+<Step title="Integration Sync">
+Push results to external systems like Greenhouse, Workable, or Ashby
+</Step>
+</Steps>
+
+## Configuration & Setup
+
+### Signal Configuration
+
+**Setting Up Evaluation Criteria**
+1. **Choose Core Signals**: Start with 3-5 most important criteria
+2. **Set Weights**: Assign importance percentages (must total 100%)
+3. **Configure Thresholds**: Set minimum scores for pass/fail decisions
+4. **Add Boolean Filters**: Include quick qualification checks
+
+**Example Configuration**
+```json
+{
+  "signals": [
+    {
+      "name": "Technical Skills",
+      "weight": 30,
+      "criteria": ["React", "TypeScript", "Node.js"],
+      "threshold": 7
+    },
+    {
+      "name": "Experience Level",
+      "weight": 25,
+      "criteria": ["5+ years", "Senior role"],
+      "threshold": 7
+    },
+    {
+      "name": "Company Experience", 
+      "weight": 20,
+      "criteria": ["Tech company", "Startup experience"],
+      "threshold": 5
+    }
+  ],
+  "overallThreshold": 70,
+  "booleanFilters": ["US Work Authorization", "GitHub Profile"]
+}
+```
+
+## Best Practices
+
+### Initial Setup
+
+**Starting Recommendations**
+1. **Begin Simple**: Start with 3-5 core signals before adding complexity
+2. **Use Boolean Filters**: Add quick qualification checks for efficiency
+3. **Set Realistic Thresholds**: Start with 60-80% depending on role scarcity
+4. **Monitor Performance**: Review pass rates and adjust within first week
+
+### Ongoing Optimization
+
+**Regular Calibration**
+- **Weekly Reviews**: Check pass rates and candidate quality
+- **Monthly Analysis**: Analyze signal effectiveness and correlation
+- **Quarterly Optimization**: Major threshold and signal adjustments
+- **Annual Strategy**: Review overall screening strategy and goals
+
+<Warning>
+**Important**: Always comply with local employment laws and regulations when implementing automated screening. Ensure your criteria are job-related and don't discriminate against protected classes.
+</Warning>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="AI Workflows" icon="workflow" href="/features/ai-flows">
+    Automate candidate processing with intelligent workflows
+  </Card>
+  <Card title="Configuration Guide" icon="gear" href="/configuration/signals-calibrators">
+    Detailed guide to setting up signals and calibrators
+  </Card>
+</CardGroup>

@@ -1,0 +1,166 @@
+---
+title: "Job Postings"
+description: "Create and manage compelling job opportunities with customizable themes and integrations"
+---
+
+# Job Postings
+
+Cook'd's job posting system enables you to create compelling job opportunities with rich customization options, branded experiences, and seamless integration with major ATS platforms.
+
+## Core Features
+
+### Customizable Job Creation
+
+**Rich Job Posting Editor**
+- **Visual Editor**: WYSIWYG interface for creating detailed job descriptions
+- **Custom Themes**: Apply company branding with colors, logos, and styling
+- **Compensation Details**: Transparent salary ranges and benefits information
+- **Location Settings**: Remote, hybrid, or on-site options with specific locations
+- **Branded Visuals**: Company logos, hero images, and custom styling
+
+**Technical Implementation**
+- Built on Next.js 14 App Router with TypeScript
+- Database schema supports rich metadata and custom fields
+- Server actions handle CRUD operations with proper validation
+- Responsive design optimized for all devices
+
+### Multi-Platform Integration
+
+**ATS Synchronization**
+Cook'd seamlessly integrates with major ATS platforms:
+
+<Columns cols={2}>
+  <Card title="Workable" icon="briefcase">
+    Bi-directional sync with job postings, applications, and candidate data
+  </Card>
+  <Card title="Ashby" icon="users">
+    Real-time synchronization of job details and application status
+  </Card>
+  <Card title="Greenhouse" icon="leaf">
+    Complete integration with job postings and candidate pipeline
+  </Card>
+  <Card title="Custom ATS" icon="plug">
+    API-based integration for custom or enterprise ATS systems
+  </Card>
+</Columns>
+
+### Custom Fields & Requirements
+
+**Job-Specific Configuration**
+- **Application Questions**: Custom questions tailored to specific roles
+- **Required Documents**: Resume, portfolio, work samples, references
+- **Screening Questions**: Pre-qualification questions with scoring
+- **Custom Metadata**: Role-specific tags, categories, and classifications
+
+**Example Custom Fields**
+```typescript
+{
+  customFields: [
+    {
+      type: "text",
+      label: "GitHub Profile URL",
+      required: true,
+      validation: "url"
+    },
+    {
+      type: "select",
+      label: "Years of React Experience",
+      options: ["0-1", "2-3", "4-5", "6+"],
+      required: true
+    },
+    {
+      type: "textarea",
+      label: "Describe your most challenging project",
+      maxLength: 500,
+      required: false
+    }
+  ]
+}
+```
+
+## Branded Experience
+
+### Custom Themes
+
+**Visual Customization**
+- **Company Colors**: Primary, secondary, and accent color schemes
+- **Typography**: Custom fonts and text styling options
+- **Layout Options**: Different page layouts and component arrangements
+- **Logo Integration**: Header logos, favicons, and brand marks
+
+### URL Management
+
+**SEO-Friendly URLs**
+- **Custom Slugs**: Create memorable, branded job URLs
+- **SEO Optimization**: Meta tags, structured data, and search optimization
+- **Social Sharing**: Open Graph and Twitter Card integration
+- **Analytics Tracking**: Built-in analytics and conversion tracking
+
+## Job Management
+
+### Creation Workflow
+
+<Steps>
+<Step title="Basic Information">
+Add job title, department, location, and employment type
+</Step>
+
+<Step title="Job Description">
+Create compelling job descriptions using the rich text editor
+</Step>
+
+<Step title="Requirements">
+Define required and preferred qualifications, skills, and experience
+</Step>
+
+<Step title="Compensation">
+Set salary ranges, benefits, and compensation details
+</Step>
+
+<Step title="Application Process">
+Configure custom fields, screening questions, and requirements
+</Step>
+
+<Step title="Branding & Publishing">
+Apply company theme, set URL slug, and publish the job posting
+</Step>
+</Steps>
+
+### Job Templates
+
+**Pre-Built Templates**
+Cook'd provides industry-specific templates to accelerate job creation:
+
+- **Engineering Roles**: Software Engineer, DevOps, Data Scientist
+- **Product Roles**: Product Manager, Product Designer, UX Researcher  
+- **Sales & Marketing**: Account Executive, Marketing Manager, Growth Lead
+- **Operations**: Operations Manager, Customer Success, HR Business Partner
+
+## Best Practices
+
+### Job Description Optimization
+
+**Writing Effective Descriptions**
+- **Clear Titles**: Use specific, searchable job titles
+- **Compelling Summaries**: Hook candidates with engaging opening paragraphs
+- **Structured Content**: Use bullet points and clear sections
+- **Inclusive Language**: Avoid biased language and promote diversity
+
+### Application Process Design
+
+**Reduce Friction**
+- Keep application forms concise and focused
+- Only ask for essential information upfront
+- Use progressive disclosure for additional details
+- Provide clear instructions and expectations
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Resume Screening" icon="brain" href="/features/resume-screeners">
+    Set up AI-powered candidate evaluation for your job postings
+  </Card>
+  <Card title="AI Workflows" icon="workflow" href="/features/ai-flows">
+    Automate candidate processing with intelligent workflows
+  </Card>
+</CardGroup>

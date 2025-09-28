@@ -1,80 +1,131 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick Setup Guide"
+description: "Get your Cook'd recruiting pipeline running in three simple steps"
 ---
 
-## Get started in three steps
+## Get Started in Three Steps
 
-Get your documentation site running locally and make your first customization.
+Transform your recruiting process with Cook'd's AI-powered platform.
 
-### Step 1: Set up your local environment
+### Step 1: Create Your Organization
+
+Set up your company profile and configure your recruiting environment.
 
 <AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+  <Accordion icon="building" title="Organization Setup">
+    1. **Create your organization account** at [app.cookd.dev](https://app.cookd.dev)
+    2. **Add company details**: Name, logo, and branding elements
+    3. **Configure team members**: Invite recruiters and hiring managers
+    4. **Set permissions**: Define access levels for different team roles
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
+    <Tip>Upload your company logo and set brand colors for a professional candidate experience.</Tip>
   </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+  <Accordion icon="plug" title="Connect Integrations (Optional)">
+    Connect your existing tools to streamline your workflow:
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
+    - **ATS Integration**: Workable, Greenhouse, Ashby
+    - **GitHub**: For technical interview code reviews
+    - **Email**: Automated candidate communications
+    
+    <Note>Integrations can be added later - start with the basics first.</Note>
   </Accordion>
 </AccordionGroup>
 
-### Step 2: Deploy your changes
+### Step 2: Build Your First Job Posting
+
+Create compelling job opportunities that attract top talent.
 
 <AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+  <Accordion icon="pen-to-square" title="Job Creation">
+    1. **Use customizable templates** or start from scratch
+    2. **Add job details**: Title, description, requirements, compensation
+    3. **Configure custom fields**: Job-specific application questions
+    4. **Set up branding**: Apply your company theme and styling
+    5. **Create SEO-friendly URLs** with custom slugs
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
+    <Tip>Start with our proven templates and customize as needed.</Tip>
+  </Accordion>
+  <Accordion icon="gear" title="Application Requirements">
+    Configure what information you need from candidates:
+    
+    - **Standard fields**: Resume, contact information, work authorization
+    - **Custom questions**: Role-specific requirements and preferences  
+    - **Portfolio requests**: GitHub profiles, work samples, etc.
+    
+    <Warning>Keep application forms concise to maximize completion rates.</Warning>
   </Accordion>
 </AccordionGroup>
 
-### Step 3: Go live
+### Step 3: Launch Resume Screening
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+Set up AI-powered candidate evaluation to automate your initial screening.
 
-## Next steps
+<AccordionGroup>
+  <Accordion icon="brain" title="Configure Screening Signals">
+    Set up evaluation criteria for automatic candidate assessment:
+    
+    1. **Choose core signals**: Start with 3-5 key criteria
+    2. **Set signal weights**: Prioritize most important qualifications
+    3. **Configure thresholds**: Set pass/fail scoring (recommended: 70%)
+    4. **Add boolean filters**: Quick qualification checks
+    
+    **Popular Starting Signals:**
+    - Years of experience (weighted: 25%)
+    - Technical skills match (weighted: 30%) 
+    - Company experience (weighted: 20%)
+    - Education background (weighted: 15%)
+    - GitHub activity (weighted: 10%)
+  </Accordion>
+  <Accordion icon="workflow" title="Enable Automated Processing">
+    Turn on AI-powered candidate processing:
+    
+    1. **Review scoring system**: 4-point scale from "hard no" to "strong yes"
+    2. **Test with sample resumes**: Validate your criteria work correctly
+    3. **Enable auto-processing**: Let AI evaluate incoming applications
+    4. **Set up notifications**: Get alerts for high-scoring candidates
+    
+    <Tip>Start conservative with thresholds - you can adjust based on results.</Tip>
+  </Accordion>
+</AccordionGroup>
 
-Now that you have your docs running, explore these key features:
+## Next Steps
+
+Now that your basic recruiting pipeline is active, explore advanced features:
 
 <CardGroup cols={2}>
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
+<Card title="AI Workflows" icon="workflow" href="/features/ai-flows">
+  Build sophisticated automation workflows with conditional logic.
 </Card>
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
+<Card title="Technical Interviews" icon="code" href="/features/technical-interviews">
+  Set up interactive code review assessments for technical roles.
 </Card>
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
+<Card title="Advanced Search" icon="magnifying-glass" href="/features/search-discovery">
+  Discover candidates with semantic search and 22 filter categories.
 </Card>
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
+<Card title="Best Practices" icon="lightbulb" href="/best-practices/screening-setup">
+  Learn optimization strategies from successful recruiting teams.
 </Card>
 
 </CardGroup>
 
+## Quick Tips for Success
+
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  **Start Simple**: Begin with basic screening criteria and expand as you learn what works for your roles.
+  
+  **Monitor Performance**: Check your pass rates and adjust thresholds if too many or too few candidates are passing.
+  
+  **Iterate Quickly**: Use the feedback from your first few candidates to refine your setup.
 </Note>
+
+<Card
+  title="Need Help?"
+  icon="question-circle"
+  href="mailto:support@cookd.dev"
+>
+  Our team is here to help you optimize your recruiting pipeline.
+</Card>

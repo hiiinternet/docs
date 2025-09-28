@@ -1,0 +1,229 @@
+---
+title: "Technical Interviews"
+description: "Interactive code review and technical assessment with AI-powered evaluation"
+---
+
+# Technical Interviews
+
+Cook'd's technical interview system focuses on realistic, practical assessments through interactive code review scenarios. Rather than traditional whiteboard coding, candidates review actual code and demonstrate their technical judgment, problem-solving skills, and communication abilities.
+
+## Code Review Interviews
+
+### Real-World Scenarios
+
+**Authentic Code Assessment**
+Cook'd uses actual pull requests and code samples from real repositories to create realistic interview scenarios:
+
+- **Production Code**: Real code from company repositories or open source projects
+- **Realistic Bugs**: Actual issues that developers encounter in day-to-day work
+- **Context Preservation**: Maintain realistic project context and constraints
+- **Scalable Scenarios**: Code samples appropriate for different experience levels
+
+**Scenario Types**
+<Columns cols={2}>
+  <Card title="Bug Detection" icon="bug">
+    Identify logical errors, edge cases, and potential runtime issues
+  </Card>
+  <Card title="Performance Issues" icon="gauge">
+    Spot inefficient algorithms, memory leaks, and optimization opportunities
+  </Card>
+  <Card title="Security Vulnerabilities" icon="shield">
+    Find injection flaws, authentication issues, and security weaknesses
+  </Card>
+  <Card title="Code Quality" icon="code">
+    Assess maintainability, readability, and adherence to best practices
+  </Card>
+</Columns>
+
+### Interactive Assessment Interface
+
+**Candidate Experience**
+Candidates interact with code through an intuitive interface that simulates real code review:
+
+- **Syntax Highlighting**: Full syntax highlighting for multiple programming languages
+- **Line-by-Line Comments**: Add comments directly to specific lines of code
+- **Discussion Threads**: Engage in threaded discussions about code issues
+- **Code Navigation**: Browse through multiple files and understand project structure
+
+### AI-Powered Mediation
+
+**Chef Assistant Integration**
+Cook'd's AI assistant ("Chef") provides real-time guidance and facilitates technical discussions:
+
+- **Follow-Up Questions**: AI generates contextual follow-up questions based on candidate responses
+- **Clarification Requests**: Ask for elaboration on unclear or incomplete observations
+- **Technical Probing**: Deep-dive into specific technical concepts and reasoning
+- **Adaptive Questioning**: Adjust question difficulty based on candidate responses
+
+### Automatic Scoring System
+
+**Multi-Dimensional Evaluation**
+The AI scoring system evaluates candidates across multiple technical dimensions:
+
+**Technical Competency Areas**
+- **Bug Detection Accuracy**: Ability to identify actual issues vs. false positives
+- **Problem Severity Assessment**: Understanding of impact and priority
+- **Solution Quality**: Proposed fixes and their appropriateness
+- **Code Quality Judgment**: Recognition of maintainability and best practices
+- **Security Awareness**: Identification of security vulnerabilities and risks
+
+## Interview Features
+
+### Bug Detection Assessment
+
+**Common Bug Categories**
+Cook'd's scenarios include realistic bugs that developers encounter:
+
+**Logical Errors**
+- **Off-by-One Errors**: Array indexing and loop boundary issues
+- **Null Pointer Exceptions**: Unhandled null references and undefined values
+- **Race Conditions**: Concurrency issues in multi-threaded code
+- **State Management**: Incorrect state updates and side effects
+
+**Edge Case Handling**
+- **Input Validation**: Missing or insufficient input validation
+- **Boundary Conditions**: Handling of minimum/maximum values
+- **Empty Collections**: Proper handling of empty arrays, lists, or objects
+- **Error Propagation**: Appropriate error handling and recovery
+
+### Performance Problem Identification
+
+**Performance Assessment Areas**
+- **Algorithm Complexity**: Understanding of Big O notation and efficiency
+- **Memory Management**: Identification of memory leaks and inefficient usage
+- **Database Queries**: N+1 problems, missing indexes, inefficient joins
+- **Caching Opportunities**: Identification of cacheable operations
+
+### Security Vulnerability Detection
+
+**Security Assessment Categories**
+- **Injection Attacks**: SQL injection, XSS, command injection
+- **Authentication Issues**: Weak authentication, session management
+- **Authorization Problems**: Privilege escalation, access control bypass
+- **Data Exposure**: Sensitive data leakage, inadequate encryption
+
+### Code Quality Evaluation
+
+**Quality Assessment Dimensions**
+- **Maintainability**: Code organization, modularity, and extensibility
+- **Readability**: Clear naming, appropriate comments, consistent style
+- **Best Practices**: Framework conventions, design patterns, SOLID principles
+- **Testing**: Testability, test coverage, test quality
+
+## Assessment Categories
+
+### Functional Issues
+
+**Bug Categories Assessed**
+- **Logic Errors**: Incorrect algorithms, flawed conditional logic
+- **Edge Cases**: Boundary conditions, null handling, empty inputs
+- **Race Conditions**: Concurrency issues, shared state problems
+- **Error Handling**: Missing try-catch blocks, improper error propagation
+
+### Performance Problems
+
+**Performance Issue Types**
+- **Algorithmic Complexity**: Inefficient algorithms, nested loops
+- **Memory Management**: Memory leaks, excessive memory usage
+- **Database Performance**: Slow queries, missing indexes, N+1 problems
+- **Caching**: Missing caching opportunities, cache invalidation issues
+
+### Security Vulnerabilities
+
+**Security Categories**
+- **Injection Flaws**: SQL injection, XSS, command injection, LDAP injection
+- **Authentication**: Weak passwords, session management, multi-factor authentication
+- **Authorization**: Access control, privilege escalation, insecure direct object references
+- **Data Protection**: Encryption, sensitive data exposure, secure transmission
+
+### Technical Knowledge
+
+**Knowledge Areas Evaluated**
+- **Framework Expertise**: Understanding of React, Angular, Django, Rails, etc.
+- **Architectural Understanding**: Microservices, design patterns, system design
+- **Best Practices**: Code organization, testing, documentation
+- **Modern Development**: CI/CD, containerization, cloud services
+
+## Interview Configuration
+
+### Scenario Selection
+
+**Role-Specific Scenarios**
+Cook'd provides scenarios tailored to different technical roles:
+
+**Frontend Developer Scenarios**
+- React component optimization and state management
+- JavaScript performance issues and memory leaks
+- CSS layout problems and responsive design
+- Browser compatibility and accessibility issues
+
+**Backend Developer Scenarios**
+- API design and RESTful service issues
+- Database query optimization and schema design
+- Microservices communication and error handling
+- Security vulnerabilities in server-side code
+
+**Full-Stack Developer Scenarios**
+- End-to-end feature implementation review
+- Frontend-backend integration issues
+- Performance optimization across the stack
+- Security considerations for full applications
+
+### Difficulty Calibration
+
+**Experience Level Adjustment**
+- **Junior Level**: Focus on basic concepts, common patterns, simple bugs
+- **Mid Level**: Complex logic, performance considerations, security awareness
+- **Senior Level**: Architecture decisions, trade-offs, system design implications
+- **Staff/Principal**: Code review skills, mentoring approach, strategic thinking
+
+## Integration with Hiring Pipeline
+
+### Workflow Integration
+
+**Automated Scheduling**
+- **Trigger Conditions**: Automatically schedule technical interviews for qualified candidates
+- **Calendar Integration**: Sync with Google Calendar, Outlook, or other calendar systems
+- **Candidate Communication**: Send automated interview invitations and instructions
+- **Reminder System**: Automated reminders for candidates and interviewers
+
+### Results Integration
+
+**ATS Synchronization**
+- **Score Sync**: Push technical interview scores to ATS systems
+- **Detailed Feedback**: Include AI-generated feedback and observations
+- **Custom Fields**: Map technical assessment data to ATS custom fields
+- **Decision Support**: Provide hiring recommendations based on technical performance
+
+## Best Practices
+
+### Scenario Design
+
+**Effective Code Review Scenarios**
+1. **Realistic Context**: Use actual production code or realistic examples
+2. **Multiple Issue Types**: Include bugs, performance, security, and quality issues
+3. **Appropriate Complexity**: Match scenario difficulty to role requirements
+4. **Clear Success Criteria**: Define what good observations look like
+
+### Interview Conduct
+
+**Creating Positive Experience**
+- **Clear Instructions**: Provide clear guidance on expectations and process
+- **Realistic Time Limits**: Allow sufficient time for thoughtful analysis
+- **Encouraging Environment**: Frame as collaborative code review, not test
+- **Follow-Up Opportunities**: Allow candidates to elaborate on observations
+
+<Warning>
+**Important**: Technical interviews should complement, not replace, human judgment. Use AI scoring as a starting point for discussion, not as the final decision.
+</Warning>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Search & Discovery" icon="magnifying-glass" href="/features/search-discovery">
+    Learn about advanced candidate search and filtering capabilities
+  </Card>
+  <Card title="Best Practices" icon="lightbulb" href="/best-practices/screening-setup">
+    Discover optimization strategies for technical assessments
+  </Card>
+</CardGroup>

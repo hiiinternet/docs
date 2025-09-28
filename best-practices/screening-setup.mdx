@@ -1,0 +1,631 @@
+---
+title: "Resume Screening Setup Best Practices"
+description: "Optimization strategies and best practices for configuring effective resume screening"
+---
+
+# Resume Screening Setup Best Practices
+
+This guide provides proven strategies and best practices for setting up and optimizing Cook'd's resume screening system to maximize hiring efficiency while maintaining candidate quality.
+
+## Initial Setup Strategy
+
+### Starting Simple
+
+**Phase 1: Basic Configuration (Week 1)**
+Begin with a minimal, proven setup to establish baseline performance:
+
+```json
+{
+  "initialSignals": [
+    {
+      "name": "Work Authorization",
+      "type": "boolean",
+      "weight": 0,
+      "required": true
+    },
+    {
+      "name": "Minimum Experience", 
+      "type": "experience",
+      "weight": 40,
+      "criteria": "2+ years relevant experience"
+    },
+    {
+      "name": "Technical Skills",
+      "type": "skills",
+      "weight": 35,
+      "criteria": "Core technology stack match"
+    },
+    {
+      "name": "Education Background",
+      "type": "education", 
+      "weight": 25,
+      "criteria": "Relevant degree or equivalent experience"
+    }
+  ],
+  "threshold": 65,
+  "passRate": "target_30_40_percent"
+}
+```
+
+**Why Start Simple:**
+- **Faster Implementation**: Get screening running quickly
+- **Easier Debugging**: Fewer variables to troubleshoot
+- **Baseline Establishment**: Create performance baseline for optimization
+- **Team Adoption**: Easier for team to understand and trust the system
+
+### Progressive Enhancement
+
+**Phase 2: Refinement (Week 2-3)**
+Add complexity based on initial results:
+
+<Steps>
+<Step title="Analyze Initial Results">
+Review first week's screening performance:
+- Pass rate (target: 30-40%)
+- Interview success rate of passed candidates
+- False positive/negative patterns
+- Recruiter feedback on candidate quality
+</Step>
+
+<Step title="Add Specialized Signals">
+Introduce role-specific evaluation criteria:
+```json
+{
+  "additionalSignals": [
+    {
+      "name": "Company Quality",
+      "weight": 15,
+      "criteria": "Previous experience at well-regarded companies"
+    },
+    {
+      "name": "GitHub Activity",
+      "weight": 10,
+      "criteria": "Active open source contributions"
+    }
+  ]
+}
+```
+</Step>
+
+<Step title="Optimize Thresholds">
+Adjust based on performance data:
+- If pass rate >50%: Increase threshold by 5-10 points
+- If pass rate <20%: Decrease threshold by 5-10 points
+- If interview success rate <60%: Increase technical signal weight
+</Step>
+</Steps>
+
+**Phase 3: Advanced Optimization (Week 4+)**
+Implement sophisticated screening logic:
+
+- **Multi-stage screening**: Different criteria for different experience levels
+- **Conditional weighting**: Adjust signal importance based on candidate profile
+- **A/B testing**: Test different configurations to optimize performance
+- **Market adaptation**: Adjust for changing market conditions
+
+## Signal Configuration Best Practices
+
+### Technical Skills Signals
+
+**Effective Technical Evaluation**
+```typescript
+interface TechnicalSkillsSignal {
+  name: "Technical Skills Assessment";
+  evaluationCriteria: {
+    strongYes: [
+      "5+ years in primary technology",
+      "Experience with full technology stack",
+      "Advanced concepts (architecture, performance, security)",
+      "Leadership in technical projects"
+    ];
+    yes: [
+      "3+ years in primary technology", 
+      "Solid understanding of core concepts",
+      "Some experience with related technologies",
+      "Independent project delivery"
+    ];
+    no: [
+      "1-2 years in primary technology",
+      "Basic understanding only",
+      "Limited practical application",
+      "Requires significant mentoring"
+    ];
+    hardNo: [
+      "No experience in primary technology",
+      "Fundamental knowledge gaps",
+      "No relevant project experience"
+    ];
+  };
+}
+```
+
+**Technology Stack Matching**
+- **Core Technologies**: Weight heavily (40-50% of technical signal)
+- **Adjacent Technologies**: Moderate weight (20-30%)
+- **Nice-to-Have**: Light weight (10-20%)
+- **Emerging Technologies**: Bonus points, not requirements
+
+### Experience Level Signals
+
+**Seniority-Appropriate Evaluation**
+
+**Junior Level (0-3 years)**
+```json
+{
+  "juniorCriteria": {
+    "focus": ["potential", "learning_ability", "foundational_skills"],
+    "weights": {
+      "education": 30,
+      "projects": 25,
+      "technical_skills": 25,
+      "communication": 20
+    },
+    "threshold": 60
+  }
+}
+```
+
+**Mid Level (3-7 years)**
+```json
+{
+  "midCriteria": {
+    "focus": ["technical_depth", "project_impact", "independence"],
+    "weights": {
+      "technical_skills": 35,
+      "experience": 30,
+      "project_complexity": 20,
+      "leadership_potential": 15
+    },
+    "threshold": 70
+  }
+}
+```
+
+**Senior Level (7+ years)**
+```json
+{
+  "seniorCriteria": {
+    "focus": ["leadership", "architecture", "business_impact"],
+    "weights": {
+      "leadership_experience": 30,
+      "technical_depth": 25,
+      "business_impact": 25,
+      "mentoring": 20
+    },
+    "threshold": 75
+  }
+}
+```
+
+### Company Experience Signals
+
+**Strategic Company Evaluation**
+```typescript
+interface CompanySignal {
+  tiers: {
+    tier1: {
+      companies: ["FAANG", "Top Unicorns"];
+      scoreBonus: 15;
+      criteria: "Proven ability to work at scale";
+    };
+    tier2: {
+      companies: ["YC Portfolio", "Well-funded Startups"];
+      scoreBonus: 10;
+      criteria: "Fast-paced, innovative environment";
+    };
+    tier3: {
+      companies: ["Established Tech", "Growing Companies"];
+      scoreBonus: 5;
+      criteria: "Solid technical foundation";
+    };
+  };
+}
+```
+
+**Avoiding Company Bias**
+- **Focus on Role Impact**: What did they accomplish, not just where they worked
+- **Consider Context**: Startup vs. enterprise experience both have value
+- **Growth Trajectory**: Look for progression and increasing responsibility
+- **Cultural Fit**: Match company culture, not just prestige
+
+## Threshold Optimization
+
+### Market-Based Calibration
+
+**Supply and Demand Adjustment**
+```typescript
+interface MarketCalibration {
+  roleScarcity: {
+    high: { // ML Engineers, Security Engineers
+      baseThreshold: 60;
+      adjustment: "Lower bar to increase candidate pool";
+    };
+    medium: { // Full-stack Developers
+      baseThreshold: 70;
+      adjustment: "Balanced approach";
+    };
+    low: { // Junior Frontend
+      baseThreshold: 80;
+      adjustment: "Higher bar due to abundant supply";
+    };
+  };
+}
+```
+
+**Geographic Considerations**
+- **High-cost Areas** (SF, NYC): May need lower thresholds due to competition
+- **Emerging Markets**: Adjust for local talent pool characteristics
+- **Remote Roles**: Can maintain higher thresholds due to global talent access
+
+### Performance-Based Optimization
+
+**Data-Driven Threshold Setting**
+```typescript
+interface ThresholdOptimization {
+  metrics: {
+    passRate: number; // Target: 25-40%
+    interviewSuccessRate: number; // Target: 60-80%
+    timeToHire: number; // Target: <30 days
+    candidateQuality: number; // Hiring manager satisfaction
+  };
+  adjustmentRules: {
+    if: "passRate > 50% AND interviewSuccessRate < 60%";
+    then: "increaseThreshold(5)";
+    
+    if: "passRate < 20%";
+    then: "decreaseThreshold(5) OR reduceSignalWeights()";
+    
+    if: "timeToHire > 45_days";
+    then: "decreaseThreshold(3) OR addFastTrackPath()";
+  };
+}
+```
+
+## Quality Assurance
+
+### Validation Strategies
+
+**Human-in-the-Loop Validation**
+```typescript
+interface ValidationProcess {
+  sampleSize: "10% of screened candidates";
+  frequency: "weekly";
+  reviewers: ["senior_recruiter", "hiring_manager"];
+  metrics: {
+    agreementRate: number; // Target: >80%
+    falsePositiveRate: number; // Target: <20%
+    falseNegativeRate: number; // Target: <15%
+  };
+}
+```
+
+**Continuous Calibration Process**
+<Steps>
+<Step title="Weekly Sample Review">
+- Review 10-20 screening decisions
+- Compare AI reasoning with human judgment
+- Identify patterns in disagreements
+- Document edge cases and improvements
+</Step>
+
+<Step title="Monthly Deep Dive">
+- Analyze correlation between screening scores and interview outcomes
+- Review signal effectiveness and predictive power
+- Identify bias patterns across demographics
+- Update signal criteria based on learnings
+</Step>
+
+<Step title="Quarterly Strategy Review">
+- Comprehensive analysis of screening performance
+- Market condition adjustments
+- Signal portfolio optimization
+- Threshold recalibration
+</Step>
+</Steps>
+
+### Bias Prevention
+
+**Inclusive Screening Design**
+```json
+{
+  "biasPreventionMeasures": {
+    "educationSignals": {
+      "includeBootcamps": true,
+      "includeAlternativeEducation": true,
+      "focusOnSkillsOverPedigree": true
+    },
+    "experienceSignals": {
+      "valueNonTraditionalPaths": true,
+      "considerCareerGaps": true,
+      "focusOnImpactOverTenure": true
+    },
+    "companySignals": {
+      "avoidPrestigeBias": true,
+      "valueStartupExperience": true,
+      "considerInternationalExperience": true
+    }
+  }
+}
+```
+
+**Regular Bias Audits**
+- **Demographic Analysis**: Monitor pass rates across different groups
+- **Signal Impact**: Identify signals that may disadvantage certain groups
+- **Outcome Tracking**: Ensure diverse candidates succeed post-screening
+- **Feedback Integration**: Incorporate diversity team feedback
+
+## Common Pitfalls and Solutions
+
+### Over-Engineering
+
+**Problem**: Creating overly complex screening logic
+```json
+{
+  "problematicSetup": {
+    "signals": 15,
+    "nestedConditions": 8,
+    "customWeights": "per_candidate_dynamic",
+    "threshold": "ML_model_predicted"
+  }
+}
+```
+
+**Solution**: Keep it simple and interpretable
+```json
+{
+  "improvedSetup": {
+    "signals": 5,
+    "clearCriteria": true,
+    "staticWeights": true,
+    "fixedThreshold": 70
+  }
+}
+```
+
+### Threshold Extremes
+
+**Too High (>85%)**
+- **Symptoms**: <10% pass rate, missing good candidates
+- **Impact**: Extended time-to-hire, limited candidate pool
+- **Solution**: Gradually reduce threshold, add compensatory scoring
+
+**Too Low (<50%)**
+- **Symptoms**: >60% pass rate, poor interview performance
+- **Impact**: Wasted interview time, recruiter frustration
+- **Solution**: Increase threshold, strengthen signal criteria
+
+### Signal Redundancy
+
+**Problem**: Multiple signals measuring the same thing
+```json
+{
+  "redundantSignals": [
+    "years_of_experience",
+    "seniority_level", 
+    "career_progression",
+    "role_responsibility"
+  ]
+}
+```
+
+**Solution**: Consolidate into comprehensive signals
+```json
+{
+  "consolidatedSignal": {
+    "name": "Experience & Seniority",
+    "criteria": "Years of experience, role progression, and responsibility growth",
+    "weight": 35
+  }
+}
+```
+
+## Role-Specific Optimizations
+
+### Engineering Roles
+
+**Frontend Developer Screening**
+```json
+{
+  "frontendOptimization": {
+    "keySignals": [
+      "Modern JavaScript/TypeScript",
+      "React/Vue/Angular experience", 
+      "CSS/Styling proficiency",
+      "Performance optimization awareness"
+    ],
+    "booleanFilters": ["Portfolio/GitHub", "Frontend framework experience"],
+    "threshold": 72,
+    "specialConsiderations": {
+      "designSense": "Nice to have, not required",
+      "backendKnowledge": "Bonus points",
+      "mobileExperience": "Role-dependent"
+    }
+  }
+}
+```
+
+**Backend Developer Screening**
+```json
+{
+  "backendOptimization": {
+    "keySignals": [
+      "Server-side language proficiency",
+      "Database design experience",
+      "API development",
+      "System architecture understanding"
+    ],
+    "booleanFilters": ["Database experience", "API development"],
+    "threshold": 75,
+    "specialConsiderations": {
+      "cloudExperience": "Increasingly important",
+      "securityAwareness": "Critical for senior roles",
+      "scalabilityExperience": "Bonus for growth companies"
+    }
+  }
+}
+```
+
+### Product Roles
+
+**Product Manager Screening**
+```json
+{
+  "pmOptimization": {
+    "keySignals": [
+      "Product strategy experience",
+      "User research and data analysis",
+      "Cross-functional collaboration",
+      "Technical understanding"
+    ],
+    "booleanFilters": ["PM experience", "Technical background"],
+    "threshold": 68,
+    "specialConsiderations": {
+      "industryExperience": "Valuable but not required",
+      "analyticsTools": "Important for data-driven roles",
+      "designThinking": "Bonus for user-focused products"
+    }
+  }
+}
+```
+
+## Performance Monitoring
+
+### Key Metrics Dashboard
+
+**Essential KPIs**
+```typescript
+interface ScreeningKPIs {
+  efficiency: {
+    candidatesProcessed: number;
+    averageProcessingTime: number;
+    automationRate: number; // % of decisions made automatically
+  };
+  quality: {
+    passRate: number; // Target: 25-40%
+    interviewSuccessRate: number; // Target: 60-80%
+    hireRate: number; // Target: 15-25% of screened candidates
+    qualityScore: number; // Hiring manager satisfaction
+  };
+  fairness: {
+    demographicPassRates: { [demographic: string]: number };
+    biasScore: number; // Deviation from expected distribution
+    appealRate: number; // % of rejected candidates who appeal
+  };
+}
+```
+
+**Alert Thresholds**
+```json
+{
+  "alerts": {
+    "passRateTooHigh": {
+      "threshold": ">50%",
+      "action": "Review threshold settings",
+      "urgency": "medium"
+    },
+    "passRateTooLow": {
+      "threshold": "<15%", 
+      "action": "Emergency threshold review",
+      "urgency": "high"
+    },
+    "interviewFailureRate": {
+      "threshold": ">50%",
+      "action": "Signal recalibration needed",
+      "urgency": "high"
+    }
+  }
+}
+```
+
+### Continuous Improvement Process
+
+**Monthly Optimization Cycle**
+<Steps>
+<Step title="Data Collection">
+- Gather screening performance metrics
+- Collect interview outcome data
+- Survey recruiter and hiring manager feedback
+- Analyze candidate experience feedback
+</Step>
+
+<Step title="Performance Analysis">
+- Calculate key performance indicators
+- Identify trends and patterns
+- Compare against industry benchmarks
+- Spot potential bias or fairness issues
+</Step>
+
+<Step title="Optimization Planning">
+- Prioritize improvement opportunities
+- Design A/B tests for significant changes
+- Plan gradual adjustments for minor tweaks
+- Set success criteria for changes
+</Step>
+
+<Step title="Implementation & Monitoring">
+- Deploy changes in controlled manner
+- Monitor impact closely for first week
+- Adjust quickly if negative impact observed
+- Document learnings for future reference
+</Step>
+</Steps>
+
+## Advanced Strategies
+
+### Multi-Modal Screening
+
+**Combining Multiple Data Sources**
+```typescript
+interface MultiModalScreening {
+  dataSources: {
+    resume: { weight: 60, signals: ["experience", "education", "skills"] };
+    github: { weight: 25, signals: ["code_quality", "activity", "projects"] };
+    linkedin: { weight: 10, signals: ["network", "recommendations", "activity"] };
+    portfolio: { weight: 5, signals: ["design_sense", "project_quality"] };
+  };
+  fusionStrategy: "weighted_average";
+  minimumDataRequirement: ["resume", "one_additional_source"];
+}
+```
+
+### Dynamic Threshold Adjustment
+
+**Market-Responsive Thresholds**
+```typescript
+interface DynamicThresholds {
+  factors: {
+    candidateVolume: {
+      high: "increase_threshold_by_5";
+      low: "decrease_threshold_by_3";
+    };
+    timeToHire: {
+      above_target: "decrease_threshold_by_2";
+      below_target: "maintain_current";
+    };
+    interviewCapacity: {
+      overloaded: "increase_threshold_by_3";
+      underutilized: "decrease_threshold_by_2";
+    };
+  };
+  adjustmentLimits: {
+    maxIncrease: 10;
+    maxDecrease: 8;
+    adjustmentFrequency: "weekly";
+  };
+}
+```
+
+<Note>
+**Remember**: The best screening setup is one that consistently delivers quality candidates while maintaining efficiency. Start simple, measure everything, and optimize based on data rather than assumptions.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Workflow Design" icon="workflow" href="/best-practices/workflow-design">
+    Learn how to design effective automated workflows
+  </Card>
+  <Card title="Search Optimization" icon="magnifying-glass" href="/best-practices/search-optimization">
+    Discover strategies for optimizing candidate search and discovery
+  </Card>
+</CardGroup>

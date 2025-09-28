@@ -1,0 +1,847 @@
+---
+title: "Search Optimization Best Practices"
+description: "Advanced strategies for optimizing candidate search and discovery"
+---
+
+# Search Optimization Best Practices
+
+This comprehensive guide provides proven strategies for maximizing the effectiveness of Cook'd's search and discovery capabilities to find the best candidates efficiently.
+
+## Search Strategy Fundamentals
+
+### Multi-Modal Search Approach
+
+**Combining Search Methods**
+```typescript
+interface SearchStrategy {
+  semanticSearch: {
+    purpose: "Exploratory discovery and natural language queries";
+    bestFor: ["initial_candidate_exploration", "broad_skill_matching"];
+    usage: "40% of searches";
+  };
+  structuredFilters: {
+    purpose: "Precise targeting with specific criteria";
+    bestFor: ["refined_searches", "compliance_requirements"];
+    usage: "45% of searches";
+  };
+  hybridApproach: {
+    purpose: "Semantic discovery + filter refinement";
+    bestFor: ["complex_requirements", "iterative_search"];
+    usage: "15% of searches";
+  };
+}
+```
+
+**Search Progression Strategy**
+<Steps>
+<Step title="Broad Discovery">
+Start with semantic search to understand the talent landscape:
+- "Senior React developers in fintech"
+- "Machine learning engineers with startup experience"
+- "Product managers who have scaled 0-1 products"
+</Step>
+
+<Step title="Pattern Recognition">
+Analyze initial results to identify patterns:
+- Common company backgrounds
+- Typical skill combinations
+- Geographic concentrations
+- Experience level distributions
+</Step>
+
+<Step title="Targeted Refinement">
+Apply structured filters based on discovered patterns:
+- Add specific company filters
+- Refine experience requirements
+- Apply location constraints
+- Include skill combinations
+</Step>
+
+<Step title="Quality Validation">
+Validate search quality through sampling:
+- Review top 20 results manually
+- Check for false positives/negatives
+- Adjust criteria based on quality assessment
+</Step>
+</Steps>
+
+### Search Query Optimization
+
+**Semantic Search Best Practices**
+```typescript
+interface SemanticQueryOptimization {
+  effectiveQueries: [
+    "Senior full-stack engineers with React and Node.js at Series B startups",
+    "Data scientists with deep learning experience in healthcare",
+    "Product managers who have launched mobile apps at consumer companies"
+  ];
+  ineffectiveQueries: [
+    "Good engineers", // Too vague
+    "React Node.js Python Java", // Just keywords
+    "Senior developer with 5+ years experience" // Generic
+  ];
+  queryComponents: {
+    role: "Specific job title or function";
+    seniority: "Experience level or leadership indicators";
+    skills: "Specific technologies or competencies";
+    context: "Industry, company stage, or domain";
+  };
+}
+```
+
+**Query Enhancement Techniques**
+```json
+{
+  "queryEnhancement": {
+    "synonymExpansion": {
+      "frontend": ["frontend", "front-end", "client-side", "UI", "web development"],
+      "startup": ["startup", "early-stage", "seed", "series A", "scale-up"],
+      "leadership": ["lead", "manager", "director", "head of", "VP"]
+    },
+    "contextualModifiers": {
+      "recent": "within last 2 years",
+      "extensive": "5+ years experience",
+      "proven": "demonstrated track record"
+    },
+    "domainSpecific": {
+      "fintech": ["financial services", "banking", "payments", "cryptocurrency"],
+      "healthtech": ["healthcare", "medical devices", "digital health", "biotech"]
+    }
+  }
+}
+```
+
+## Filter Optimization
+
+### Strategic Filter Application
+
+**Filter Priority Framework**
+```typescript
+interface FilterPriority {
+  tier1_requirements: {
+    description: "Non-negotiable criteria";
+    examples: ["work_authorization", "minimum_experience", "core_skills"];
+    impact: "Eliminates clearly unqualified candidates";
+    usage: "Apply first, be strict";
+  };
+  tier2_preferences: {
+    description: "Strong preferences that improve fit";
+    examples: ["company_background", "education_tier", "location"];
+    impact: "Improves candidate quality";
+    usage: "Apply after tier 1, allow some flexibility";
+  };
+  tier3_niceToHave: {
+    description: "Bonus criteria that differentiate candidates";
+    examples: ["github_activity", "conference_speaking", "open_source"];
+    impact: "Helps prioritize among qualified candidates";
+    usage: "Use for ranking, not elimination";
+  };
+}
+```
+
+**Progressive Filtering Strategy**
+```json
+{
+  "progressiveFiltering": {
+    "step1_basic_qualification": {
+      "filters": ["work_authorization", "minimum_years_experience"],
+      "expectedReduction": "60-80%",
+      "purpose": "Remove clearly unqualified candidates"
+    },
+    "step2_technical_fit": {
+      "filters": ["primary_skills", "technology_stack"],
+      "expectedReduction": "40-60%", 
+      "purpose": "Ensure technical capability match"
+    },
+    "step3_experience_quality": {
+      "filters": ["company_tier", "role_progression", "project_complexity"],
+      "expectedReduction": "30-50%",
+      "purpose": "Identify high-quality experience"
+    },
+    "step4_cultural_alignment": {
+      "filters": ["company_stage_preference", "work_style", "values_alignment"],
+      "expectedReduction": "20-40%",
+      "purpose": "Optimize for cultural fit"
+    }
+  }
+}
+```
+
+### Dynamic Filter Adjustment
+
+**Market-Responsive Filtering**
+```typescript
+interface MarketResponsiveFiltering {
+  marketConditions: {
+    tight: {
+      description: "Low candidate supply, high demand";
+      adjustments: {
+        relaxRequirements: ["reduce_experience_requirements", "expand_skill_alternatives"];
+        expandGeography: ["include_remote", "broader_location_radius"];
+        flexibleCriteria: ["accept_adjacent_experience", "potential_over_perfect_fit"];
+      };
+    };
+    balanced: {
+      description: "Normal supply and demand";
+      adjustments: {
+        standardCriteria: "maintain_established_requirements";
+        selectiveFiltering: "apply_all_preference_filters";
+      };
+    };
+    abundant: {
+      description: "High candidate supply";
+      adjustments: {
+        stricterCriteria: ["increase_experience_requirements", "add_premium_filters"];
+        qualityFocus: ["top_company_experience", "advanced_skill_requirements"];
+      };
+    };
+  };
+}
+```
+
+**Role-Specific Filter Optimization**
+```json
+{
+  "roleSpecificOptimization": {
+    "senior_engineer": {
+      "criticalFilters": ["5+_years_experience", "leadership_indicators", "system_design"],
+      "flexibleFilters": ["specific_framework", "company_size"],
+      "bonusFilters": ["open_source", "conference_speaking", "mentoring"]
+    },
+    "junior_engineer": {
+      "criticalFilters": ["cs_degree_or_bootcamp", "basic_programming", "learning_attitude"],
+      "flexibleFilters": ["specific_technologies", "internship_experience"],
+      "bonusFilters": ["personal_projects", "hackathon_participation"]
+    },
+    "product_manager": {
+      "criticalFilters": ["pm_experience", "technical_background", "user_focus"],
+      "flexibleFilters": ["industry_experience", "company_stage"],
+      "bonusFilters": ["analytics_skills", "design_thinking", "growth_experience"]
+    }
+  }
+}
+```
+
+## Advanced Search Techniques
+
+### Boolean Logic Mastery
+
+**Complex Query Construction**
+```typescript
+interface BooleanLogic {
+  andOperations: {
+    purpose: "All conditions must be true";
+    example: "(React AND TypeScript) AND (5+ years experience)";
+    usage: "For strict requirements";
+  };
+  orOperations: {
+    purpose: "Any condition can be true";
+    example: "(React OR Vue OR Angular) AND frontend";
+    usage: "For alternative qualifications";
+  };
+  notOperations: {
+    purpose: "Exclude specific criteria";
+    example: "JavaScript NOT jQuery";
+    usage: "To filter out outdated skills";
+  };
+  grouping: {
+    purpose: "Control operation precedence";
+    example: "(React OR Vue) AND (startup OR scale-up) AND NOT consulting";
+    usage: "For complex multi-criteria searches";
+  };
+}
+```
+
+**Advanced Boolean Patterns**
+```json
+{
+  "advancedPatterns": {
+    "skill_alternatives": {
+      "pattern": "(React OR Vue OR Angular) AND (Node.js OR Python OR Java)",
+      "purpose": "Find candidates with any acceptable frontend + backend combination"
+    },
+    "experience_flexibility": {
+      "pattern": "(senior AND 5+ years) OR (lead AND 3+ years) OR (principal AND 7+ years)",
+      "purpose": "Account for different seniority title conventions"
+    },
+    "company_tier_logic": {
+      "pattern": "(FAANG OR unicorn OR YC) OR (startup AND series_B+)",
+      "purpose": "Target high-quality company experience with flexibility"
+    },
+    "location_optimization": {
+      "pattern": "(San Francisco OR remote) AND NOT (visa_required AND H1B_unavailable)",
+      "purpose": "Geographic flexibility with legal constraints"
+    }
+  }
+}
+```
+
+### Fuzzy Matching Strategies
+
+**Similarity Threshold Optimization**
+```typescript
+interface FuzzyMatching {
+  skillMatching: {
+    exact: { threshold: 100, usage: "Critical skills like programming languages" };
+    high: { threshold: 85, usage: "Important frameworks and tools" };
+    medium: { threshold: 70, usage: "Adjacent technologies and concepts" };
+    low: { threshold: 50, usage: "Related but different skills" };
+  };
+  titleMatching: {
+    exact: { threshold: 100, usage: "Specific role requirements" };
+    similar: { threshold: 80, usage: "Equivalent roles with different titles" };
+    related: { threshold: 60, usage: "Adjacent roles with transferable skills" };
+  };
+  companyMatching: {
+    exact: { threshold: 100, usage: "Specific company requirements" };
+    similar: { threshold: 85, usage: "Companies of similar tier/stage" };
+    category: { threshold: 70, usage: "Same industry or company type" };
+  };
+}
+```
+
+### Semantic Search Optimization
+
+**Query Intent Recognition**
+```json
+{
+  "intentRecognition": {
+    "skill_focused": {
+      "pattern": "React developer with GraphQL experience",
+      "optimization": "Weight technical skills heavily, expand skill synonyms"
+    },
+    "experience_focused": {
+      "pattern": "Senior engineer who has scaled systems",
+      "optimization": "Focus on seniority indicators and system scale experience"
+    },
+    "culture_focused": {
+      "pattern": "Startup-minded product manager",
+      "optimization": "Emphasize company stage and work style preferences"
+    },
+    "location_focused": {
+      "pattern": "Remote-first engineers in US timezones",
+      "optimization": "Prioritize location and timezone compatibility"
+    }
+  }
+}
+```
+
+## Search Performance Optimization
+
+### Query Performance
+
+**Database Query Optimization**
+```typescript
+interface QueryOptimization {
+  indexStrategy: {
+    primaryIndexes: ["skills", "experience_years", "location", "work_authorization"];
+    compositeIndexes: [
+      ["skills", "experience_years"],
+      ["location", "work_authorization"],
+      ["company_tier", "role_level"]
+    ];
+    partialIndexes: [
+      "github_activity WHERE github_activity IS NOT NULL",
+      "education_tier WHERE education_tier > 0"
+    ];
+  };
+  queryPatterns: {
+    avoidFullTableScans: "Always include indexed columns in WHERE clauses";
+    useAppropriateJoins: "LEFT JOIN for optional data, INNER JOIN for required";
+    limitResultSets: "Use LIMIT and pagination for large result sets";
+    cacheFrequentQueries: "Cache results for common search patterns";
+  };
+}
+```
+
+**Caching Strategy**
+```json
+{
+  "cachingStrategy": {
+    "searchResults": {
+      "ttl": "15_minutes",
+      "keyPattern": "search:{query_hash}:{filters_hash}",
+      "invalidation": ["candidate_profile_update", "new_candidate_added"]
+    },
+    "filterCounts": {
+      "ttl": "1_hour", 
+      "keyPattern": "filter_counts:{filter_type}",
+      "invalidation": ["candidate_database_update"]
+    },
+    "candidateProfiles": {
+      "ttl": "24_hours",
+      "keyPattern": "candidate:{candidate_id}",
+      "invalidation": ["profile_update", "new_experience_added"]
+    }
+  }
+}
+```
+
+### Search Result Ranking
+
+**Relevance Scoring Algorithm**
+```typescript
+interface RelevanceScoring {
+  scoringFactors: {
+    skillMatch: {
+      weight: 40;
+      calculation: "Percentage of required skills present";
+    };
+    experienceRelevance: {
+      weight: 25;
+      calculation: "Years of relevant experience / years required";
+    };
+    companyQuality: {
+      weight: 20;
+      calculation: "Weighted average of company tier scores";
+    };
+    recency: {
+      weight: 10;
+      calculation: "Decay function based on last activity";
+    };
+    completeness: {
+      weight: 5;
+      calculation: "Profile completeness percentage";
+    };
+  };
+  normalization: "Min-max scaling to 0-100 range";
+  tieBreaking: ["last_active", "profile_completeness", "candidate_id"];
+}
+```
+
+**Personalized Ranking**
+```json
+{
+  "personalizedRanking": {
+    "recruiterPreferences": {
+      "trackingMetrics": ["clicked_profiles", "contacted_candidates", "successful_hires"],
+      "learningPeriod": "90_days",
+      "adjustmentWeight": 15
+    },
+    "companySuccess": {
+      "trackingMetrics": ["interview_success_rate", "hire_rate", "retention_rate"],
+      "learningPeriod": "12_months", 
+      "adjustmentWeight": 20
+    },
+    "roleSpecific": {
+      "trackingMetrics": ["role_specific_success_patterns"],
+      "learningPeriod": "6_months",
+      "adjustmentWeight": 10
+    }
+  }
+}
+```
+
+## Search Analytics and Optimization
+
+### Performance Metrics
+
+**Search Effectiveness KPIs**
+```typescript
+interface SearchMetrics {
+  efficiency: {
+    searchTime: number; // Average time to complete search
+    resultsRelevance: number; // Percentage of relevant results in top 20
+    clickThroughRate: number; // Percentage of results clicked
+    contactRate: number; // Percentage of results contacted
+  };
+  quality: {
+    interviewRate: number; // Percentage of contacted candidates who interview
+    hireRate: number; // Percentage of searched candidates who get hired
+    timeToHire: number; // Days from search to hire
+    recruiterSatisfaction: number; // Recruiter rating of search quality
+  };
+  usage: {
+    searchFrequency: number; // Searches per recruiter per day
+    filterUtilization: { [filter: string]: number }; // Usage rate of each filter
+    queryComplexity: number; // Average number of filters per search
+    savedSearchUsage: number; // Percentage of searches using saved searches
+  };
+}
+```
+
+**Search Pattern Analysis**
+```json
+{
+  "searchPatterns": {
+    "commonQueries": [
+      {
+        "query": "Senior React developer",
+        "frequency": 847,
+        "successRate": 0.73,
+        "avgResultsClicked": 12
+      },
+      {
+        "query": "Product manager with technical background",
+        "frequency": 623,
+        "successRate": 0.68,
+        "avgResultsClicked": 15
+      }
+    ],
+    "filterCombinations": [
+      {
+        "filters": ["React", "5+ years", "San Francisco"],
+        "frequency": 234,
+        "resultCount": 89,
+        "contactRate": 0.34
+      }
+    ],
+    "unsuccessfulPatterns": [
+      {
+        "pattern": "Too many required filters",
+        "frequency": 156,
+        "avgResults": 2,
+        "recommendation": "Make some filters optional"
+      }
+    ]
+  }
+}
+```
+
+### Continuous Optimization
+
+**A/B Testing Framework**
+```typescript
+interface SearchABTesting {
+  testTypes: {
+    rankingAlgorithm: {
+      variants: ["current_algorithm", "ml_enhanced_ranking"];
+      metrics: ["click_through_rate", "contact_rate", "hire_rate"];
+      duration: "4_weeks";
+    };
+    filterInterface: {
+      variants: ["current_ui", "simplified_filters", "advanced_filters"];
+      metrics: ["search_completion_rate", "user_satisfaction", "search_time"];
+      duration: "2_weeks";
+    };
+    queryExpansion: {
+      variants: ["no_expansion", "synonym_expansion", "ml_expansion"];
+      metrics: ["result_relevance", "result_count", "user_engagement"];
+      duration: "3_weeks";
+    };
+  };
+}
+```
+
+**Optimization Cycle**
+<Steps>
+<Step title="Data Collection">
+- Gather search performance metrics
+- Analyze user behavior patterns
+- Collect recruiter feedback
+- Monitor system performance
+</Step>
+
+<Step title="Pattern Identification">
+- Identify successful search patterns
+- Spot common failure modes
+- Analyze filter effectiveness
+- Discover optimization opportunities
+</Step>
+
+<Step title="Hypothesis Formation">
+- Formulate improvement hypotheses
+- Design A/B tests for validation
+- Prioritize by potential impact
+- Plan implementation approach
+</Step>
+
+<Step title="Implementation & Validation">
+- Deploy optimizations carefully
+- Monitor impact on key metrics
+- Gather user feedback
+- Iterate based on results
+</Step>
+</Steps>
+
+## Saved Search Strategies
+
+### Effective Saved Search Design
+
+**Search Template Categories**
+```json
+{
+  "searchTemplates": {
+    "roleSpecific": {
+      "senior_frontend": {
+        "filters": ["React OR Vue", "5+ years", "senior OR lead"],
+        "usage": "Daily active searches",
+        "updateFrequency": "Weekly"
+      },
+      "product_manager": {
+        "filters": ["PM experience", "technical background", "B2B OR B2C"],
+        "usage": "Role-specific recruiting",
+        "updateFrequency": "Monthly"
+      }
+    },
+    "companySpecific": {
+      "startup_engineers": {
+        "filters": ["startup experience", "full-stack", "early-stage OR series-A"],
+        "usage": "Startup client searches",
+        "updateFrequency": "Quarterly"
+      },
+      "enterprise_architects": {
+        "filters": ["enterprise", "architecture", "10+ years", "large-scale"],
+        "usage": "Enterprise client searches", 
+        "updateFrequency": "Quarterly"
+      }
+    },
+    "marketSpecific": {
+      "remote_talent": {
+        "filters": ["remote experience", "US timezone", "distributed team"],
+        "usage": "Remote-first companies",
+        "updateFrequency": "Monthly"
+      },
+      "bay_area_senior": {
+        "filters": ["San Francisco OR Palo Alto", "senior", "FAANG OR unicorn"],
+        "usage": "High-competition markets",
+        "updateFrequency": "Weekly"
+      }
+    }
+  }
+}
+```
+
+### Search Alert Optimization
+
+**Smart Alert Configuration**
+```typescript
+interface SearchAlerts {
+  alertTypes: {
+    newCandidates: {
+      frequency: "daily";
+      threshold: "minimum_5_new_matches";
+      format: "digest_email";
+    };
+    qualityMatches: {
+      frequency: "immediate";
+      threshold: "relevance_score > 90";
+      format: "slack_notification";
+    };
+    marketChanges: {
+      frequency: "weekly";
+      threshold: "significant_supply_change";
+      format: "dashboard_notification";
+    };
+  };
+  alertOptimization: {
+    deduplication: "Remove candidates already contacted";
+    relevanceFiltering: "Only alert on high-relevance matches";
+    volumeControl: "Limit to top 10 matches per alert";
+    personalization: "Customize based on recruiter preferences";
+  };
+}
+```
+
+## Market Intelligence
+
+### Talent Market Analysis
+
+**Supply and Demand Tracking**
+```typescript
+interface MarketIntelligence {
+  supplyMetrics: {
+    candidateVolume: number; // Total candidates matching criteria
+    newCandidateRate: number; // New candidates per week
+    activeJobSeekers: number; // Candidates actively looking
+    passiveCandidate: number; // Candidates open to opportunities
+  };
+  demandMetrics: {
+    jobPostings: number; // Similar roles posted recently
+    competitorActivity: number; // Competitor hiring activity
+    salaryTrends: { min: number; max: number; median: number };
+    timeToFill: number; // Average days to fill similar roles
+  };
+  competitiveIntelligence: {
+    topCompetitors: string[]; // Companies hiring similar roles
+    talentFlow: { from: string; to: string; volume: number }[];
+    emergingSkills: string[]; // Skills growing in demand
+    decliningSkills: string[]; // Skills decreasing in demand
+  };
+}
+```
+
+**Geographic Talent Mapping**
+```json
+{
+  "geographicIntelligence": {
+    "talentHubs": [
+      {
+        "location": "San Francisco Bay Area",
+        "candidateCount": 15420,
+        "averageSalary": 165000,
+        "competitionLevel": "very_high",
+        "remoteOpenness": 0.78
+      },
+      {
+        "location": "Austin, TX",
+        "candidateCount": 8930,
+        "averageSalary": 125000,
+        "competitionLevel": "high",
+        "remoteOpenness": 0.85
+      }
+    ],
+    "emergingMarkets": [
+      {
+        "location": "Denver, CO",
+        "growthRate": 0.23,
+        "talentQuality": "high",
+        "costAdvantage": 0.15
+      }
+    ]
+  }
+}
+```
+
+## Search Quality Assurance
+
+### Quality Validation Process
+
+**Result Quality Assessment**
+```typescript
+interface QualityAssessment {
+  samplingStrategy: {
+    sampleSize: "20 results per search type";
+    frequency: "weekly";
+    reviewers: ["senior_recruiter", "hiring_manager"];
+  };
+  qualityMetrics: {
+    relevance: "Percentage of results matching job requirements";
+    accuracy: "Correctness of candidate information";
+    freshness: "Recency of candidate data";
+    completeness: "Completeness of candidate profiles";
+  };
+  feedbackLoop: {
+    issueTracking: "Log quality issues with specific examples";
+    rootCauseAnalysis: "Identify underlying causes of quality problems";
+    improvementPlanning: "Plan fixes and enhancements";
+    validationTesting: "Test improvements before deployment";
+  };
+}
+```
+
+### Search Bias Prevention
+
+**Bias Detection and Mitigation**
+```json
+{
+  "biasPreventionMeasures": {
+    "algorithmicBias": {
+      "monitoring": "Track search result diversity across demographics",
+      "mitigation": "Adjust ranking algorithms to promote diversity",
+      "validation": "Regular bias audits by diversity team"
+    },
+    "filterBias": {
+      "monitoring": "Analyze filter impact on different candidate groups",
+      "mitigation": "Provide alternative qualification paths",
+      "validation": "Test filters for discriminatory impact"
+    },
+    "userBias": {
+      "monitoring": "Track recruiter search and contact patterns",
+      "mitigation": "Provide bias awareness training and tools",
+      "validation": "Anonymous candidate presentation options"
+    }
+  }
+}
+```
+
+## Common Search Mistakes
+
+### Over-Filtering
+
+**Problem: Too Many Required Filters**
+```json
+{
+  "problematicSearch": {
+    "requiredFilters": [
+      "React", "TypeScript", "Node.js", "GraphQL", "AWS", 
+      "Docker", "Kubernetes", "5+ years", "CS degree",
+      "FAANG experience", "San Francisco", "Available immediately"
+    ],
+    "resultCount": 3,
+    "issue": "Unrealistic combination of requirements"
+  }
+}
+```
+
+**Solution: Prioritized Filtering**
+```json
+{
+  "improvedSearch": {
+    "mustHave": ["React", "3+ years", "US work authorization"],
+    "stronglyPreferred": ["TypeScript", "Node.js", "startup experience"],
+    "niceToHave": ["GraphQL", "AWS", "CS degree"],
+    "resultCount": 247,
+    "improvement": "Realistic requirements with flexibility"
+  }
+}
+```
+
+### Under-Utilizing Search Features
+
+**Problem: Basic Keyword Search Only**
+```json
+{
+  "limitedSearch": {
+    "approach": "Simple keyword matching",
+    "query": "React developer",
+    "filtersUsed": 0,
+    "semanticSearch": false,
+    "savedSearches": false
+  }
+}
+```
+
+**Solution: Full Feature Utilization**
+```json
+{
+  "optimizedSearch": {
+    "approach": "Multi-modal search strategy",
+    "semanticQuery": "Senior React developers with startup experience",
+    "structuredFilters": ["experience_level", "company_stage", "location"],
+    "savedSearches": "Used for recurring needs",
+    "alerts": "Set up for new matches"
+  }
+}
+```
+
+### Ignoring Market Conditions
+
+**Problem: Static Search Criteria**
+```json
+{
+  "staticApproach": {
+    "criteria": "Never adjusted based on market conditions",
+    "thresholds": "Same requirements regardless of supply",
+    "timeline": "No urgency consideration",
+    "competition": "Ignores competitive landscape"
+  }
+}
+```
+
+**Solution: Dynamic Market Response**
+```json
+{
+  "dynamicApproach": {
+    "marketAwareness": "Adjust criteria based on supply/demand",
+    "flexibleRequirements": "Relax non-essential criteria in tight markets",
+    "urgencyFactors": "Expedite searches for urgent roles",
+    "competitiveIntelligence": "Consider competitor activity"
+  }
+}
+```
+
+<Note>
+**Key Insight**: The most effective search strategy combines multiple approaches - semantic discovery for exploration, structured filters for precision, and continuous optimization based on results and market conditions.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Technical Architecture" icon="gear" href="/technical/architecture-overview">
+    Understand the technical foundation that powers Cook'd's search capabilities
+  </Card>
+  <Card title="Configuration Guide" icon="settings" href="/configuration/integrations">
+    Learn how to configure integrations to enhance your search capabilities
+  </Card>
+</CardGroup>

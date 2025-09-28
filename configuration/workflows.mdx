@@ -1,0 +1,651 @@
+---
+title: "Workflow Configuration"
+description: "Complete guide to setting up and optimizing AI-powered candidate workflows"
+---
+
+# Workflow Configuration
+
+This comprehensive guide covers everything you need to know about configuring Cook'd's AI-powered workflows to automate your candidate processing pipeline effectively.
+
+## Workflow Fundamentals
+
+### Workflow Components
+
+**Core Node Types**
+Understanding the building blocks of Cook'd workflows:
+
+<Columns cols={2}>
+  <Card title="Trigger Nodes" icon="play">
+    **Application Trigger**: New candidate applications
+    **Manual Trigger**: Recruiter-initiated processing
+    **Scheduled Trigger**: Time-based workflow execution
+    **Webhook Trigger**: External system events
+  </Card>
+  
+  <Card title="Evaluation Nodes" icon="brain">
+    **Resume Screener**: Apply configured signals and scoring
+    **Boolean Filter**: Quick pass/fail checks
+    **Custom Evaluator**: Role-specific assessment logic
+    **Batch Processor**: Handle multiple candidates simultaneously
+  </Card>
+  
+  <Card title="Decision Nodes" icon="code-branch">
+    **Score Threshold**: Branch based on screening scores
+    **Boolean Logic**: AND/OR conditional branching
+    **Custom Conditions**: Complex multi-criteria decisions
+    **Probability Gates**: Randomized routing for A/B testing
+  </Card>
+  
+  <Card title="Action Nodes" icon="gear">
+    **Email Sender**: Automated candidate communications
+    **Stage Mover**: Update candidate pipeline status
+    **Shortlist Manager**: Add/remove from candidate lists
+    **Integration Sync**: Push data to external systems
+  </Card>
+</Columns>
+
+### Workflow Architecture
+
+**Flow Design Principles**
+```typescript
+interface WorkflowDesign {
+  entry: TriggerNode;
+  processing: EvaluationNode[];
+  decisions: DecisionNode[];
+  actions: ActionNode[];
+  exit: CompletionNode;
+  errorHandling: ErrorNode[];
+  logging: AuditNode[];
+}
+```
+
+**Best Practice Flow Structure**
+1. **Single Entry Point**: One trigger node per workflow
+2. **Sequential Processing**: Logical order of evaluation steps
+3. **Clear Decision Points**: Explicit branching logic
+4. **Parallel Actions**: Execute non-dependent actions simultaneously
+5. **Error Handling**: Fallback paths for edge cases
+6. **Audit Trail**: Complete logging of all decisions and actions
+
+## Basic Workflow Setup
+
+### Creating Your First Workflow
+
+**Step-by-Step Configuration**
+
+<Steps>
+<Step title="Define Workflow Purpose">
+Clearly identify what the workflow should accomplish:
+- Which candidates should it process?
+- What evaluation criteria should it apply?
+- What actions should it take based on results?
+</Step>
+
+<Step title="Set Up Trigger">
+Configure how the workflow starts:
+```json
+{
+  "triggerType": "application_received",
+  "conditions": {
+    "jobId": "frontend_developer_sf",
+    "source": ["website", "referral"],
+    "requiredFields": ["resume", "github_profile"]
+  }
+}
+```
+</Step>
+
+<Step title="Add Screening Logic">
+Configure evaluation criteria:
+```json
+{
+  "screeningNode": {
+    "signals": ["technical_skills", "experience_level", "company_background"],
+    "weights": [40, 30, 30],
+    "threshold": 70,
+    "booleanFilters": ["us_work_auth", "github_profile"]
+  }
+}
+```
+</Step>
+
+<Step title="Define Decision Logic">
+Set up conditional branching:
+```json
+{
+  "decisionNode": {
+    "conditions": [
+      {
+        "if": "screening_score >= 85",
+        "then": "fast_track_path"
+      },
+      {
+        "if": "screening_score >= 70",
+        "then": "standard_path"
+      },
+      {
+        "else": "rejection_path"
+      }
+    ]
+  }
+}
+```
+</Step>
+
+<Step title="Configure Actions">
+Define what happens for each path:
+```json
+{
+  "actions": {
+    "fast_track_path": [
+      "add_to_priority_shortlist",
+      "schedule_technical_interview",
+      "send_fast_track_email"
+    ],
+    "standard_path": [
+      "add_to_shortlist",
+      "send_screening_passed_email"
+    ],
+    "rejection_path": [
+      "send_rejection_email",
+      "add_to_talent_pool"
+    ]
+  }
+}
+```
+</Step>
+</Steps>
+
+### Template-Based Setup
+
+**Pre-Built Workflow Templates**
+
+**Engineering Roles Template**
+```json
+{
+  "templateId": "engineering_standard",
+  "name": "Standard Engineering Workflow",
+  "description": "Comprehensive screening for software engineering roles",
+  "nodes": [
+    {
+      "type": "trigger",
+      "config": { "event": "application_received" }
+    },
+    {
+      "type": "screener",
+      "config": {
+        "signals": ["technical_skills", "experience", "github_activity"],
+        "weights": [40, 35, 25],
+        "threshold": 75
+      }
+    },
+    {
+      "type": "decision",
+      "config": {
+        "branches": [
+          { "condition": "score >= 85", "path": "senior_track" },
+          { "condition": "score >= 75", "path": "standard_track" },
+          { "default": "rejection_track" }
+        ]
+      }
+    }
+  ]
+}
+```
+
+**Sales Roles Template**
+```json
+{
+  "templateId": "sales_standard",
+  "name": "Sales Role Workflow",
+  "description": "Optimized for sales and business development roles",
+  "signals": ["sales_experience", "quota_achievement", "communication_skills"],
+  "customFields": ["sales_methodology", "crm_experience", "industry_knowledge"]
+}
+```
+
+## Advanced Workflow Configuration
+
+### Multi-Stage Workflows
+
+**Progressive Screening Setup**
+Create workflows with multiple evaluation stages:
+
+```typescript
+interface MultiStageWorkflow {
+  stages: [
+    {
+      name: "Initial Qualification";
+      criteria: ["work_authorization", "minimum_experience"];
+      threshold: 60;
+      passAction: "continue_to_next_stage";
+      failAction: "polite_rejection";
+    },
+    {
+      name: "Technical Screening";
+      criteria: ["technical_skills", "relevant_projects"];
+      threshold: 75;
+      passAction: "technical_interview_track";
+      failAction: "skills_gap_email";
+    },
+    {
+      name: "Culture & Fit";
+      criteria: ["company_values", "communication_style"];
+      threshold: 70;
+      passAction: "hiring_manager_review";
+      failAction: "culture_mismatch_feedback";
+    }
+  ];
+}
+```
+
+### Conditional Logic Configuration
+
+**Complex Decision Trees**
+```typescript
+interface ConditionalLogic {
+  conditions: [
+    {
+      type: "AND";
+      rules: [
+        { field: "screening_score", operator: ">=", value: 80 },
+        { field: "years_experience", operator: ">=", value: 5 },
+        { field: "has_leadership", operator: "=", value: true }
+      ];
+      action: "senior_engineer_track";
+    },
+    {
+      type: "OR";
+      rules: [
+        { field: "top_company_experience", operator: "=", value: true },
+        { field: "open_source_contributions", operator: ">", value: 100 }
+      ];
+      action: "fast_track_interview";
+    }
+  ];
+}
+```
+
+**Dynamic Routing**
+```json
+{
+  "dynamicRouting": {
+    "basedOn": "candidate_seniority",
+    "routes": {
+      "junior": {
+        "signals": ["potential", "learning_ability", "basic_skills"],
+        "threshold": 65,
+        "mentorship_track": true
+      },
+      "mid": {
+        "signals": ["technical_depth", "project_impact", "collaboration"],
+        "threshold": 75,
+        "standard_process": true
+      },
+      "senior": {
+        "signals": ["leadership", "architecture", "business_impact"],
+        "threshold": 80,
+        "expedited_process": true
+      }
+    }
+  }
+}
+```
+
+### Parallel Processing
+
+**Concurrent Evaluation Paths**
+```typescript
+interface ParallelProcessing {
+  parallelBranches: [
+    {
+      name: "technical_assessment";
+      nodes: ["code_review", "system_design", "technical_interview"];
+      weight: 60;
+    },
+    {
+      name: "cultural_assessment";
+      nodes: ["values_alignment", "communication_style", "team_fit"];
+      weight: 40;
+    }
+  ];
+  convergenceLogic: {
+    type: "weighted_average";
+    minimumThreshold: 70;
+    requireBothPaths: true;
+  };
+}
+```
+
+## Integration Configuration
+
+### ATS Integration Setup
+
+**Greenhouse Integration**
+```json
+{
+  "integration": "greenhouse",
+  "config": {
+    "apiKey": "your_greenhouse_api_key",
+    "webhookUrl": "https://api.cookd.dev/webhooks/greenhouse",
+    "fieldMapping": {
+      "screening_score": "custom_field_ai_score",
+      "signal_breakdown": "custom_field_signal_details",
+      "workflow_stage": "candidate_stage"
+    },
+    "triggers": [
+      "candidate_created",
+      "candidate_moved_stage",
+      "interview_scheduled"
+    ]
+  }
+}
+```
+
+**Workable Integration**
+```json
+{
+  "integration": "workable",
+  "config": {
+    "subdomain": "your_company",
+    "accessToken": "your_workable_token",
+    "syncFrequency": "real_time",
+    "bidirectionalSync": true,
+    "customFields": {
+      "cookd_score": "AI Screening Score",
+      "cookd_signals": "Signal Breakdown",
+      "cookd_reasoning": "AI Reasoning"
+    }
+  }
+}
+```
+
+### Email Integration
+
+**Email Template Configuration**
+```typescript
+interface EmailConfig {
+  provider: "sendgrid" | "mailgun" | "ses";
+  templates: {
+    screening_passed: {
+      subject: "Next steps for {{job_title}} at {{company_name}}";
+      template: "screening_passed_template";
+      personalizations: ["candidate_name", "job_title", "screening_score"];
+    };
+    screening_failed: {
+      subject: "Thank you for your application to {{company_name}}";
+      template: "polite_rejection_template";
+      personalizations: ["candidate_name", "job_title"];
+      includeResources: true;
+    };
+  };
+}
+```
+
+**Dynamic Email Content**
+```handlebars
+<!-- Email template with dynamic content -->
+<h1>Hi {{candidate_name}},</h1>
+
+<p>Thank you for applying to the {{job_title}} position at {{company_name}}.</p>
+
+{{#if screening_passed}}
+<p>Great news! Your application has passed our initial screening with a score of {{screening_score}}%.</p>
+
+<p>We were particularly impressed by:</p>
+<ul>
+{{#each strong_signals}}
+  <li>{{this}}</li>
+{{/each}}
+</ul>
+
+<p>Next steps:</p>
+<ol>
+  <li>Technical assessment (estimated 45 minutes)</li>
+  <li>Phone screen with hiring manager</li>
+  <li>On-site interviews</li>
+</ol>
+{{else}}
+<p>While your background is impressive, we've decided to move forward with candidates whose experience more closely matches our current needs.</p>
+
+<p>We encourage you to apply for future opportunities that might be a better fit.</p>
+{{/if}}
+
+<p>Best regards,<br>{{recruiter_name}}</p>
+```
+
+### Slack/Teams Integration
+
+**Notification Configuration**
+```json
+{
+  "slackIntegration": {
+    "webhookUrl": "https://hooks.slack.com/services/...",
+    "channels": {
+      "high_priority_candidates": "#engineering-hiring",
+      "screening_alerts": "#recruiting-alerts",
+      "workflow_errors": "#tech-alerts"
+    },
+    "notifications": [
+      {
+        "trigger": "candidate_score_above_90",
+        "channel": "#engineering-hiring",
+        "message": "🌟 Exceptional candidate alert: {{candidate_name}} scored {{screening_score}}% for {{job_title}}"
+      },
+      {
+        "trigger": "workflow_error",
+        "channel": "#tech-alerts",
+        "message": "⚠️ Workflow error in {{workflow_name}}: {{error_message}}"
+      }
+    ]
+  }
+}
+```
+
+## Performance Optimization
+
+### Workflow Efficiency
+
+**Processing Speed Optimization**
+```typescript
+interface PerformanceConfig {
+  batchProcessing: {
+    enabled: true;
+    batchSize: 50;
+    maxWaitTime: "5_minutes";
+  };
+  caching: {
+    signalResults: "1_hour";
+    companyData: "24_hours";
+    educationData: "7_days";
+  };
+  parallelization: {
+    maxConcurrentEvaluations: 10;
+    timeoutPerEvaluation: "30_seconds";
+  };
+}
+```
+
+**Resource Management**
+- **Queue Management**: Prioritize urgent workflows and high-value candidates
+- **Rate Limiting**: Prevent API overload with external integrations
+- **Error Recovery**: Automatic retry logic with exponential backoff
+- **Monitoring**: Real-time performance metrics and alerting
+
+### Scalability Considerations
+
+**High-Volume Processing**
+```json
+{
+  "scalingConfig": {
+    "autoScaling": {
+      "enabled": true,
+      "minInstances": 2,
+      "maxInstances": 20,
+      "scaleUpThreshold": "80%_cpu_utilization",
+      "scaleDownThreshold": "20%_cpu_utilization"
+    },
+    "loadBalancing": {
+      "strategy": "round_robin",
+      "healthChecks": true,
+      "failoverEnabled": true
+    }
+  }
+}
+```
+
+## Monitoring and Analytics
+
+### Workflow Metrics
+
+**Key Performance Indicators**
+```typescript
+interface WorkflowMetrics {
+  throughput: {
+    candidatesProcessed: number;
+    averageProcessingTime: number;
+    peakProcessingRate: number;
+  };
+  quality: {
+    screeningAccuracy: number;
+    falsePositiveRate: number;
+    falseNegativeRate: number;
+  };
+  efficiency: {
+    automationRate: number;
+    manualInterventions: number;
+    errorRate: number;
+  };
+}
+```
+
+**Real-Time Monitoring Dashboard**
+- **Processing Queue**: Current queue length and processing rate
+- **Error Tracking**: Failed workflows and error patterns
+- **Performance Metrics**: Response times and throughput
+- **Integration Status**: Health of external system connections
+
+### A/B Testing Framework
+
+**Workflow Optimization Testing**
+```json
+{
+  "abTest": {
+    "testName": "screening_threshold_optimization",
+    "variants": [
+      {
+        "name": "control",
+        "threshold": 70,
+        "allocation": 50
+      },
+      {
+        "name": "treatment",
+        "threshold": 75,
+        "allocation": 50
+      }
+    ],
+    "metrics": [
+      "interview_pass_rate",
+      "time_to_hire",
+      "candidate_quality_score"
+    ],
+    "duration": "4_weeks",
+    "significanceLevel": 0.05
+  }
+}
+```
+
+## Troubleshooting
+
+### Common Issues
+
+**Workflow Failures**
+- **Symptoms**: Workflows stopping mid-execution
+- **Causes**: API timeouts, invalid configurations, missing data
+- **Solutions**: Add error handling, validate configurations, implement retries
+
+**Performance Issues**
+- **Symptoms**: Slow processing, queue backups
+- **Causes**: Resource constraints, inefficient queries, external API limits
+- **Solutions**: Optimize queries, implement caching, scale resources
+
+**Integration Problems**
+- **Symptoms**: Data sync failures, missing candidate updates
+- **Causes**: API changes, authentication issues, rate limiting
+- **Solutions**: Update integrations, implement robust error handling, add monitoring
+
+### Debugging Tools
+
+**Workflow Execution Logs**
+```json
+{
+  "executionId": "wf_exec_12345",
+  "workflowId": "engineering_standard",
+  "candidateId": "cand_67890",
+  "startTime": "2024-01-15T10:00:00Z",
+  "steps": [
+    {
+      "nodeId": "trigger_1",
+      "status": "completed",
+      "duration": "50ms",
+      "output": { "candidateData": "..." }
+    },
+    {
+      "nodeId": "screener_1",
+      "status": "completed",
+      "duration": "2.3s",
+      "output": { "score": 82, "signals": "..." }
+    }
+  ],
+  "finalStatus": "completed",
+  "totalDuration": "3.2s"
+}
+```
+
+**Error Analysis**
+- **Error Categorization**: Group errors by type and frequency
+- **Root Cause Analysis**: Identify underlying causes of failures
+- **Performance Profiling**: Find bottlenecks and optimization opportunities
+- **Trend Analysis**: Monitor error patterns over time
+
+## Best Practices
+
+### Workflow Design
+
+**Design Principles**
+1. **Keep It Simple**: Start with basic workflows and add complexity gradually
+2. **Single Responsibility**: Each workflow should have a clear, focused purpose
+3. **Fail Gracefully**: Always provide fallback paths and error handling
+4. **Monitor Everything**: Track all workflow executions and outcomes
+5. **Iterate Based on Data**: Use metrics to continuously improve workflows
+
+### Configuration Management
+
+**Version Control**
+- **Configuration as Code**: Store workflow configurations in version control
+- **Environment Management**: Separate configs for dev, staging, and production
+- **Change Management**: Implement approval processes for workflow changes
+- **Rollback Capability**: Ability to quickly revert problematic changes
+
+### Security Considerations
+
+**Data Protection**
+- **Encryption**: Encrypt sensitive candidate data in transit and at rest
+- **Access Control**: Implement role-based access to workflow configurations
+- **Audit Logging**: Maintain detailed logs of all workflow activities
+- **Compliance**: Ensure workflows comply with data protection regulations
+
+<Warning>
+**Important**: Always test workflow changes in a staging environment before deploying to production. Monitor closely after deployment and be prepared to rollback if issues arise.
+</Warning>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Integration Setup" icon="plug" href="/configuration/integrations">
+    Learn how to connect Cook'd with your existing tools and systems
+  </Card>
+  <Card title="Best Practices" icon="lightbulb" href="/best-practices/workflow-design">
+    Discover advanced workflow design and optimization strategies
+  </Card>
+</CardGroup>

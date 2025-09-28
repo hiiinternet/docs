@@ -1,0 +1,435 @@
+---
+title: "Signals & Calibrators Configuration"
+description: "Detailed guide to setting up and optimizing evaluation criteria for resume screening"
+---
+
+# Signals & Calibrators Configuration
+
+This guide provides comprehensive instructions for configuring Cook'd's resume screening signals and calibrators to optimize your candidate evaluation process.
+
+## Understanding Signals
+
+### Signal Types
+
+**Experience Signals**
+Evaluate candidates based on their professional background and technical expertise:
+
+- **Technical Skills**: Programming languages, frameworks, tools
+- **Years of Experience**: Total and technology-specific experience
+- **Role Relevance**: How well past roles align with current opening
+- **Career Progression**: Growth in responsibility and seniority
+- **Industry Knowledge**: Domain-specific expertise and understanding
+
+**Company Signals**
+Assess candidates based on their previous company experience:
+
+- **Company Quality**: Tier 1 tech companies, startups, enterprises
+- **Company Stage**: Early-stage startups vs. established companies
+- **Company Culture**: Fast-paced, innovative, structured environments
+- **Role Impact**: Scope of responsibility and business impact
+
+**Education Signals**
+Evaluate educational background and academic achievements:
+
+- **Institution Quality**: Top-tier universities, specialized programs
+- **Degree Relevance**: Computer Science, Engineering, related fields
+- **Academic Performance**: GPA, honors, research experience
+- **Continuous Learning**: Certifications, bootcamps, online courses
+
+## Signal Configuration
+
+### Creating Custom Signals
+
+**Signal Definition Structure**
+```typescript
+interface CustomSignal {
+  id: string;
+  name: string;
+  description: string;
+  category: 'experience' | 'education' | 'company' | 'achievement';
+  weight: number; // 0-100, must sum to 100 across all signals
+  evaluationCriteria: {
+    strongYes: string[]; // Criteria for 10-point score
+    yes: string[];       // Criteria for 7-point score
+    no: string[];        // Criteria for 3-point score
+    hardNo: string[];    // Criteria for 0-point score
+  };
+  booleanFilters?: string[]; // Quick pass/fail checks
+}
+```
+
+**Example: Frontend Developer Signal**
+```json
+{
+  "id": "frontend_expertise",
+  "name": "Frontend Development Expertise",
+  "description": "Evaluates React/JavaScript proficiency and modern frontend practices",
+  "category": "experience",
+  "weight": 35,
+  "evaluationCriteria": {
+    "strongYes": [
+      "5+ years React experience",
+      "TypeScript proficiency",
+      "Modern state management (Redux, Zustand)",
+      "Performance optimization experience",
+      "Testing frameworks (Jest, Cypress)"
+    ],
+    "yes": [
+      "3+ years React experience",
+      "JavaScript ES6+ proficiency",
+      "Component library experience",
+      "Basic testing knowledge"
+    ],
+    "no": [
+      "1-2 years React experience",
+      "Limited JavaScript knowledge",
+      "Primarily jQuery/legacy frameworks"
+    ],
+    "hardNo": [
+      "No React experience",
+      "No modern JavaScript knowledge",
+      "Only backend experience"
+    ]
+  },
+  "booleanFilters": ["JavaScript", "React", "Frontend"]
+}
+```
+
+### Signal Weighting Strategy
+
+**Balanced Weighting Approach**
+Distribute weights based on role importance and market availability:
+
+**For Technical Roles:**
+- **Core Technical Skills**: 30-40%
+- **Experience Level**: 20-25%
+- **Company Background**: 15-20%
+- **Education**: 10-15%
+- **Soft Skills/Culture**: 10-15%
+
+**For Senior Roles:**
+- **Leadership Experience**: 25-30%
+- **Technical Depth**: 25-30%
+- **Company Impact**: 20-25%
+- **Team Building**: 15-20%
+- **Strategic Thinking**: 5-10%
+
+**Weight Optimization Tips**
+1. **Start Conservative**: Begin with balanced weights and adjust based on results
+2. **Market-Driven**: Increase weights for scarce skills in tight markets
+3. **Role-Specific**: Adjust weights based on specific role requirements
+4. **Data-Driven**: Use hiring outcome data to optimize weights over time
+
+## Calibrator Setup
+
+### Threshold Configuration
+
+**Pass/Fail Thresholds**
+Set minimum scores for automatic candidate progression:
+
+```typescript
+interface ThresholdConfig {
+  overallThreshold: number;     // 0-100, overall pass threshold
+  signalThresholds: {
+    [signalId: string]: number; // Individual signal minimums
+  };
+  booleanRequirements: string[]; // Must-have boolean filters
+  compensatoryScoring: boolean;  // Allow high scores to offset low ones
+}
+```
+
+**Recommended Thresholds by Role Scarcity**
+- **High Demand Roles** (ML Engineers, Security): 60-65%
+- **Balanced Market** (Full-Stack Developers): 70-75%
+- **Abundant Talent** (Junior Frontend): 75-80%
+- **Highly Specialized** (Staff Engineers): 65-70%
+
+### Calibration Process
+
+**Initial Calibration Steps**
+
+<Steps>
+<Step title="Baseline Setup">
+Configure initial signals with balanced weights and moderate thresholds
+</Step>
+
+<Step title="Test with Sample Resumes">
+Run 10-20 known good/bad resumes through the system to validate scoring
+</Step>
+
+<Step title="Adjust Thresholds">
+Modify thresholds based on sample results and desired pass rates
+</Step>
+
+<Step title="Monitor First Week">
+Track pass rates and candidate quality during initial live usage
+</Step>
+
+<Step title="Fine-tune Weights">
+Adjust signal weights based on real candidate performance
+</Step>
+</Steps>
+
+**Ongoing Calibration**
+- **Weekly Reviews**: Check pass rates and candidate quality metrics
+- **Monthly Analysis**: Deep dive into signal effectiveness and correlation
+- **Quarterly Optimization**: Major adjustments based on hiring outcomes
+- **Annual Strategy Review**: Comprehensive evaluation of screening approach
+
+## Boolean Filters
+
+### Pre-Built Boolean Signals
+
+**Company Filters**
+```json
+{
+  "yc_portfolio": {
+    "name": "Y Combinator Portfolio",
+    "description": "Worked at YC-backed companies",
+    "companies": ["Stripe", "Airbnb", "DoorDash", "...2000+ companies"]
+  },
+  "faang": {
+    "name": "FAANG Experience",
+    "description": "Worked at top tech companies",
+    "companies": ["Meta", "Apple", "Amazon", "Netflix", "Google"]
+  },
+  "unicorns": {
+    "name": "Unicorn Experience",
+    "description": "Worked at billion-dollar startups",
+    "companies": ["SpaceX", "Databricks", "Figma", "Notion", "..."]
+  }
+}
+```
+
+**Education Filters**
+```json
+{
+  "top_cs_schools": {
+    "name": "Top CS Programs",
+    "description": "Graduated from elite computer science programs",
+    "schools": ["MIT", "Stanford", "CMU", "Berkeley", "Caltech"]
+  },
+  "ivy_league": {
+    "name": "Ivy League",
+    "description": "Graduated from Ivy League institutions",
+    "schools": ["Harvard", "Yale", "Princeton", "Columbia", "Penn", "Dartmouth", "Brown", "Cornell"]
+  }
+}
+```
+
+**Achievement Filters**
+```json
+{
+  "github_active": {
+    "name": "Active GitHub User",
+    "description": "Regular GitHub contributions",
+    "criteria": "100+ contributions in last year"
+  },
+  "open_source": {
+    "name": "Open Source Contributor",
+    "description": "Contributes to open source projects",
+    "criteria": "Contributions to popular repositories"
+  }
+}
+```
+
+### Custom Boolean Filters
+
+**Creating Role-Specific Filters**
+```typescript
+interface CustomBooleanFilter {
+  id: string;
+  name: string;
+  description: string;
+  criteria: {
+    type: 'keyword' | 'experience' | 'education' | 'company';
+    values: string[];
+    operator: 'contains' | 'equals' | 'greater_than';
+  };
+  weight: 'required' | 'preferred' | 'nice_to_have';
+}
+```
+
+**Example: Remote Work Filter**
+```json
+{
+  "id": "remote_experience",
+  "name": "Remote Work Experience",
+  "description": "Has experience working remotely",
+  "criteria": {
+    "type": "keyword",
+    "values": ["remote", "distributed", "work from home", "WFH"],
+    "operator": "contains"
+  },
+  "weight": "preferred"
+}
+```
+
+## Advanced Configuration
+
+### Multi-Stage Screening
+
+**Progressive Evaluation**
+Set up multiple screening stages with different criteria:
+
+```typescript
+interface MultiStageConfig {
+  stages: [
+    {
+      name: "Initial Qualification";
+      signals: ["work_authorization", "minimum_experience"];
+      threshold: 60;
+      failureAction: "reject";
+    },
+    {
+      name: "Technical Assessment";
+      signals: ["technical_skills", "relevant_experience"];
+      threshold: 75;
+      failureAction: "maybe_pile";
+    },
+    {
+      name: "Cultural Fit";
+      signals: ["company_alignment", "communication_skills"];
+      threshold: 70;
+      failureAction: "phone_screen";
+    }
+  ];
+}
+```
+
+### Conditional Logic
+
+**Dynamic Signal Weighting**
+Adjust signal importance based on candidate attributes:
+
+```typescript
+interface ConditionalWeighting {
+  condition: {
+    field: "experience_years" | "education_level" | "company_tier";
+    operator: ">" | "<" | "=" | "in";
+    value: any;
+  };
+  adjustments: {
+    [signalId: string]: number; // Weight adjustment (+/-)
+  };
+}
+
+// Example: Weight education more for junior candidates
+{
+  condition: { field: "experience_years", operator: "<", value: 3 },
+  adjustments: {
+    "education_signal": +10,
+    "experience_signal": -10
+  }
+}
+```
+
+### A/B Testing Framework
+
+**Signal Optimization Testing**
+```typescript
+interface ABTestConfig {
+  testName: string;
+  variants: [
+    {
+      name: "control";
+      signals: SignalConfig[];
+      allocation: 50; // Percentage of candidates
+    },
+    {
+      name: "treatment";
+      signals: SignalConfig[];
+      allocation: 50;
+    }
+  ];
+  metrics: ["pass_rate", "interview_success", "hire_rate"];
+  duration: "2_weeks" | "1_month" | "until_significant";
+}
+```
+
+## Performance Monitoring
+
+### Key Metrics
+
+**Signal Effectiveness Metrics**
+- **Correlation**: How well each signal predicts interview success
+- **Discrimination**: Signal's ability to differentiate good vs. poor candidates
+- **Stability**: Consistency of signal scoring over time
+- **Bias Detection**: Potential discriminatory patterns in signal evaluation
+
+**System Performance Metrics**
+```typescript
+interface PerformanceMetrics {
+  processingTime: {
+    averageMs: number;
+    p95Ms: number;
+    p99Ms: number;
+  };
+  accuracy: {
+    truePositives: number;
+    falsePositives: number;
+    trueNegatives: number;
+    falseNegatives: number;
+  };
+  passRates: {
+    overall: number;
+    bySignal: { [signalId: string]: number };
+    byDemographic: { [demographic: string]: number };
+  };
+}
+```
+
+### Optimization Recommendations
+
+**Data-Driven Improvements**
+1. **Signal Pruning**: Remove signals with low correlation to success
+2. **Weight Optimization**: Adjust weights based on predictive power
+3. **Threshold Tuning**: Optimize thresholds for desired pass rates
+4. **Bias Mitigation**: Address signals showing demographic bias
+
+**Continuous Improvement Process**
+- **Monthly Reviews**: Analyze signal performance and candidate feedback
+- **Quarterly Optimization**: Major adjustments based on hiring outcomes
+- **Annual Overhaul**: Comprehensive review and strategy updates
+- **Market Adaptation**: Adjust for changing market conditions and skill demands
+
+## Troubleshooting
+
+### Common Issues
+
+**Low Pass Rates**
+- **Symptoms**: <10% of candidates passing screening
+- **Solutions**: Lower thresholds, reduce signal weights, add compensatory scoring
+- **Prevention**: Regular market calibration and threshold monitoring
+
+**High False Positive Rate**
+- **Symptoms**: Many candidates pass screening but fail interviews
+- **Solutions**: Increase thresholds, add more discriminating signals, improve signal criteria
+- **Prevention**: Regular correlation analysis and interview feedback integration
+
+**Bias in Screening**
+- **Symptoms**: Disproportionate pass rates across demographics
+- **Solutions**: Review signal criteria, add bias detection, implement fairness constraints
+- **Prevention**: Regular bias audits and inclusive signal design
+
+### Performance Optimization
+
+**Scaling Considerations**
+- **High Volume**: Optimize database queries and implement caching
+- **Real-Time Processing**: Use async processing and queue management
+- **Global Deployment**: Consider regional signal variations and compliance
+
+<Warning>
+**Compliance Note**: Ensure all signals comply with local employment laws and anti-discrimination regulations. Regular legal review is recommended.
+</Warning>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Workflow Configuration" icon="workflow" href="/configuration/workflows">
+    Learn how to integrate signals into automated workflows
+  </Card>
+  <Card title="Best Practices" icon="lightbulb" href="/best-practices/screening-setup">
+    Discover optimization strategies for screening setup
+  </Card>
+</CardGroup>

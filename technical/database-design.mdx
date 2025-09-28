@@ -1,0 +1,1082 @@
+---
+title: "Database Design"
+description: "Comprehensive database schema and data modeling for the Cook'd platform"
+---
+
+# Database Design
+
+Cook'd's database architecture is designed to handle complex recruiting workflows, candidate data, and AI-powered screening at scale. This document provides a detailed overview of the database schema, relationships, and design decisions.
+
+## Database Architecture
+
+### Technology Stack
+
+**Primary Database: PostgreSQL**
+```typescript
+interface DatabaseStack {
+  primary: "PostgreSQL 15+";
+  hosting: "Neon (Serverless PostgreSQL)";
+  orm: "Prisma";
+  migrations: "Prisma Migrate";
+  extensions: [
+    "uuid-ossp",    // UUID generation
+    "pg_trgm",      // Trigram matching for fuzzy search
+    "btree_gin",    // GIN indexes for arrays
+    "pgvector"      // Vector similarity search (when available)
+  ];
+}
+```
+
+**Connection Architecture**
+```typescript
+interface ConnectionStrategy {
+  pooling: {
+    strategy: "Connection pooling with PgBouncer";
+    maxConnections: 100;
+    idleTimeout: "10 minutes";
+    statementTimeout: "30 seconds";
+  };
+  readReplicas: {
+    enabled: true;
+    count: 2;
+    usage: "Analytics queries, search operations";
+    lagTolerance: "< 1 second";
+  };
+  caching: {
+    queryCache: "PostgreSQL shared_buffers";
+    applicationCache: "Redis for computed results";
+    ttl: "Configurable per query type";
+  };
+}
+```
+
+## Core Schema Design
+
+### Entity Relationship Overview
+
+```mermaid
+erDiagram
+    Organization ||--o{ User : employs
+    Organization ||--o{ Job : posts
+    Organization ||--o{ Workflow : defines
+    Organization ||--o{ Signal : configures
+    
+    User ||--o{ Candidate : manages
+    User ||--o{ WorkflowExecution : initiates
+    
+    Job ||--o{ Application : receives
+    Job ||--o{ JobSignal : uses
+    
+    Candidate ||--o{ Application : submits
+    Candidate ||--o{ Experience : has
+    Candidate ||--o{ Education : has
+    Candidate ||--o{ CandidateSkill : possesses
+    Candidate ||--o{ GitHubProfile : links
+    
+    Application ||--o{ ScreeningResult : generates
+    Application ||--o{ WorkflowExecution : triggers
+    Application ||--o{ Interview : schedules
+    
+    Workflow ||--o{ WorkflowNode : contains
+    WorkflowExecution ||--o{ NodeExecution : includes
+    
+    Signal ||--o{ SignalResult : produces
+    ScreeningResult ||--o{ SignalResult : contains
+    
+    Interview ||--o{ InterviewFeedback : receives
+    Interview ||--o{ CodeReviewSession : includes
+```
+
+### Core Tables
+
+**Organizations Table**
+```sql
+CREATE TABLE organizations (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    slug VARCHAR(100) UNIQUE NOT NULL,
+    domain VARCHAR(255),
+    logo_url VARCHAR(500),
+    website VARCHAR(500),
+    
+    -- Subscription and billing
+    plan VARCHAR(50) DEFAULT 'free',
+    billing_email VARCHAR(255),
+    stripe_customer_id VARCHAR(255),
+    
+    -- Configuration
+    settings JSONB DEFAULT '{}',
+    branding JSONB DEFAULT '{}',
+    
+    -- Metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    deleted_at TIMESTAMP WITH TIME ZONE
+);
+
+-- Indexes
+CREATE INDEX idx_organizations_slug ON organizations(slug);
+CREATE INDEX idx_organizations_domain ON organizations(domain);
+CREATE INDEX idx_organizations_plan ON organizations(plan);
+```
+
+**Users Table**
+```sql
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    
+    -- Authentication
+    email VARCHAR(255) UNIQUE NOT NULL,
+    email_verified BOOLEAN DEFAULT FALSE,
+    password_hash VARCHAR(255), -- For email/password auth
+    
+    -- Profile
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    avatar_url VARCHAR(500),
+    timezone VARCHAR(50) DEFAULT 'UTC',
+    
+    -- Authorization
+    role VARCHAR(50) DEFAULT 'recruiter',
+    permissions TEXT[] DEFAULT '{}',
+    
+    -- OAuth providers
+    google_id VARCHAR(255),
+    github_id VARCHAR(255),
+    
+    -- Metadata
+    last_login_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    deleted_at TIMESTAMP WITH TIME ZONE
+);
+
+-- Indexes
+CREATE INDEX idx_users_organization_id ON users(organization_id);
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_role ON users(role);
+CREATE UNIQUE INDEX idx_users_google_id ON users(google_id) WHERE google_id IS NOT NULL;
+CREATE UNIQUE INDEX idx_users_github_id ON users(github_id) WHERE github_id IS NOT NULL;
+```
+
+### Candidate Management
+
+**Candidates Table**
+```sql
+CREATE TABLE candidates (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    
+    -- Basic Information
+    email VARCHAR(255) NOT NULL,
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    full_name VARCHAR(255) GENERATED ALWAYS AS (
+        TRIM(COALESCE(first_name, '') || ' ' || COALESCE(last_name, ''))
+    ) STORED,
+    phone VARCHAR(50),
+    
+    -- Location
+    location VARCHAR(255),
+    timezone VARCHAR(50),
+    country_code CHAR(2),
+    work_authorization VARCHAR(100),
+    visa_status VARCHAR(100),
+    
+    -- Professional Information
+    current_title VARCHAR(255),
+    current_company VARCHAR(255),
+    years_experience INTEGER,
+    salary_expectation INTEGER,
+    salary_currency CHAR(3) DEFAULT 'USD',
+    
+    -- Documents and Profiles
+    resume_url VARCHAR(500),
+    resume_text TEXT,
+    portfolio_url VARCHAR(500),
+    linkedin_url VARCHAR(500),
+    github_username VARCHAR(100),
+    
+    -- Skills (stored as array for easy querying)
+    skills TEXT[] DEFAULT '{}',
+    
+    -- Search optimization
+    search_vector tsvector GENERATED ALWAYS AS (
+        setweight(to_tsvector('english', COALESCE(full_name, '')), 'A') ||
+        setweight(to_tsvector('english', COALESCE(current_title, '')), 'A') ||
+        setweight(to_tsvector('english', COALESCE(current_company, '')), 'B') ||
+        setweight(to_tsvector('english', COALESCE(resume_text, '')), 'C') ||
+        setweight(to_tsvector('english', COALESCE(array_to_string(skills, ' '), '')), 'B')
+    ) STORED,
+    
+    -- Status and tracking
+    status VARCHAR(50) DEFAULT 'active',
+    source VARCHAR(100), -- How they were added (application, import, referral)
+    tags TEXT[] DEFAULT '{}',
+    
+    -- Metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    last_contacted_at TIMESTAMP WITH TIME ZONE,
+    deleted_at TIMESTAMP WITH TIME ZONE,
+    
+    -- Constraints
+    CONSTRAINT unique_email_per_org UNIQUE (organization_id, email)
+);
+
+-- Indexes for performance
+CREATE INDEX idx_candidates_organization_id ON candidates(organization_id);
+CREATE INDEX idx_candidates_email ON candidates(email);
+CREATE INDEX idx_candidates_search_vector ON candidates USING GIN(search_vector);
+CREATE INDEX idx_candidates_skills ON candidates USING GIN(skills);
+CREATE INDEX idx_candidates_location ON candidates(location);
+CREATE INDEX idx_candidates_years_experience ON candidates(years_experience);
+CREATE INDEX idx_candidates_status ON candidates(status);
+CREATE INDEX idx_candidates_created_at ON candidates(created_at);
+CREATE INDEX idx_candidates_github_username ON candidates(github_username) WHERE github_username IS NOT NULL;
+
+-- Partial indexes for active candidates
+CREATE INDEX idx_candidates_active ON candidates(updated_at) 
+WHERE deleted_at IS NULL AND status = 'active';
+```
+
+**Experience Table**
+```sql
+CREATE TABLE candidate_experiences (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    candidate_id UUID NOT NULL REFERENCES candidates(id) ON DELETE CASCADE,
+    
+    -- Company Information
+    company_name VARCHAR(255) NOT NULL,
+    company_size VARCHAR(50), -- startup, small, medium, large, enterprise
+    company_stage VARCHAR(50), -- seed, series-a, series-b, etc.
+    company_industry VARCHAR(100),
+    
+    -- Role Information
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    
+    -- Duration
+    start_date DATE NOT NULL,
+    end_date DATE, -- NULL for current position
+    is_current BOOLEAN DEFAULT FALSE,
+    
+    -- Skills and technologies used
+    technologies TEXT[] DEFAULT '{}',
+    achievements TEXT[] DEFAULT '{}',
+    
+    -- Metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Indexes
+CREATE INDEX idx_candidate_experiences_candidate_id ON candidate_experiences(candidate_id);
+CREATE INDEX idx_candidate_experiences_company_name ON candidate_experiences(company_name);
+CREATE INDEX idx_candidate_experiences_title ON candidate_experiences(title);
+CREATE INDEX idx_candidate_experiences_technologies ON candidate_experiences USING GIN(technologies);
+CREATE INDEX idx_candidate_experiences_dates ON candidate_experiences(start_date, end_date);
+```
+
+**Education Table**
+```sql
+CREATE TABLE candidate_education (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    candidate_id UUID NOT NULL REFERENCES candidates(id) ON DELETE CASCADE,
+    
+    -- Institution
+    institution_name VARCHAR(255) NOT NULL,
+    institution_type VARCHAR(50), -- university, college, bootcamp, online
+    institution_tier INTEGER, -- 1-5 ranking tier
+    
+    -- Degree
+    degree_type VARCHAR(100), -- bachelor, master, phd, certificate, bootcamp
+    degree_name VARCHAR(255),
+    field_of_study VARCHAR(255),
+    
+    -- Academic Performance
+    gpa DECIMAL(3,2),
+    gpa_scale DECIMAL(3,2) DEFAULT 4.0,
+    honors TEXT[] DEFAULT '{}',
+    
+    -- Duration
+    start_date DATE,
+    end_date DATE,
+    graduation_date DATE,
+    
+    -- Metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Indexes
+CREATE INDEX idx_candidate_education_candidate_id ON candidate_education(candidate_id);
+CREATE INDEX idx_candidate_education_institution ON candidate_education(institution_name);
+CREATE INDEX idx_candidate_education_degree_type ON candidate_education(degree_type);
+CREATE INDEX idx_candidate_education_field ON candidate_education(field_of_study);
+```
+
+### Job Management
+
+**Jobs Table**
+```sql
+CREATE TABLE jobs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    created_by UUID NOT NULL REFERENCES users(id),
+    
+    -- Basic Information
+    title VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    requirements TEXT,
+    responsibilities TEXT,
+    
+    -- Job Details
+    department VARCHAR(100),
+    level VARCHAR(50), -- junior, mid, senior, staff, principal
+    employment_type VARCHAR(50), -- full-time, part-time, contract, internship
+    
+    -- Location
+    location VARCHAR(255),
+    remote_policy VARCHAR(50), -- on-site, remote, hybrid
+    timezone_requirements VARCHAR(255),
+    
+    -- Compensation
+    salary_min INTEGER,
+    salary_max INTEGER,
+    salary_currency CHAR(3) DEFAULT 'USD',
+    equity_min DECIMAL(5,4),
+    equity_max DECIMAL(5,4),
+    
+    -- Application Settings
+    application_deadline DATE,
+    custom_fields JSONB DEFAULT '{}',
+    required_documents TEXT[] DEFAULT '{"resume"}',
+    
+    -- SEO and Branding
+    slug VARCHAR(200),
+    meta_description TEXT,
+    company_description TEXT,
+    
+    -- Status
+    status VARCHAR(50) DEFAULT 'draft', -- draft, published, paused, closed
+    published_at TIMESTAMP WITH TIME ZONE,
+    
+    -- External Integration
+    external_job_id VARCHAR(255), -- For ATS integration
+    external_system VARCHAR(100),
+    
+    -- Metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    deleted_at TIMESTAMP WITH TIME ZONE,
+    
+    -- Constraints
+    CONSTRAINT unique_slug_per_org UNIQUE (organization_id, slug)
+);
+
+-- Indexes
+CREATE INDEX idx_jobs_organization_id ON jobs(organization_id);
+CREATE INDEX idx_jobs_created_by ON jobs(created_by);
+CREATE INDEX idx_jobs_status ON jobs(status);
+CREATE INDEX idx_jobs_level ON jobs(level);
+CREATE INDEX idx_jobs_location ON jobs(location);
+CREATE INDEX idx_jobs_published_at ON jobs(published_at);
+CREATE INDEX idx_jobs_slug ON jobs(slug);
+```
+
+### Application Management
+
+**Applications Table**
+```sql
+CREATE TABLE applications (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    job_id UUID NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+    candidate_id UUID NOT NULL REFERENCES candidates(id) ON DELETE CASCADE,
+    
+    -- Application Data
+    cover_letter TEXT,
+    custom_responses JSONB DEFAULT '{}',
+    source VARCHAR(100), -- website, referral, linkedin, etc.
+    referrer_id UUID REFERENCES users(id),
+    
+    -- Status Tracking
+    status VARCHAR(50) DEFAULT 'applied',
+    stage VARCHAR(100) DEFAULT 'application_review',
+    
+    -- Screening Results
+    screening_score INTEGER,
+    screening_passed BOOLEAN,
+    screening_completed_at TIMESTAMP WITH TIME ZONE,
+    
+    -- Interview Process
+    phone_screen_scheduled_at TIMESTAMP WITH TIME ZONE,
+    technical_interview_scheduled_at TIMESTAMP WITH TIME ZONE,
+    onsite_scheduled_at TIMESTAMP WITH TIME ZONE,
+    
+    -- Final Decision
+    decision VARCHAR(50), -- hired, rejected, withdrawn
+    decision_reason TEXT,
+    decision_made_at TIMESTAMP WITH TIME ZONE,
+    decision_made_by UUID REFERENCES users(id),
+    
+    -- Metadata
+    applied_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    
+    -- Constraints
+    CONSTRAINT unique_candidate_job UNIQUE (candidate_id, job_id)
+);
+
+-- Indexes
+CREATE INDEX idx_applications_job_id ON applications(job_id);
+CREATE INDEX idx_applications_candidate_id ON applications(candidate_id);
+CREATE INDEX idx_applications_status ON applications(status);
+CREATE INDEX idx_applications_stage ON applications(stage);
+CREATE INDEX idx_applications_screening_score ON applications(screening_score);
+CREATE INDEX idx_applications_applied_at ON applications(applied_at);
+```
+
+## AI and Screening Schema
+
+### Signals Configuration
+
+**Signals Table**
+```sql
+CREATE TABLE signals (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    
+    -- Signal Definition
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    category VARCHAR(100), -- experience, education, skills, company, achievement
+    signal_type VARCHAR(50), -- boolean, numeric, categorical
+    
+    -- Evaluation Criteria
+    criteria JSONB NOT NULL,
+    weight INTEGER DEFAULT 0 CHECK (weight >= 0 AND weight <= 100),
+    
+    -- Scoring Configuration
+    scoring_rubric JSONB NOT NULL,
+    threshold INTEGER, -- Minimum score for pass
+    
+    -- Usage
+    is_active BOOLEAN DEFAULT TRUE,
+    usage_count INTEGER DEFAULT 0,
+    
+    -- Metadata
+    created_by UUID NOT NULL REFERENCES users(id),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    
+    -- Constraints
+    CONSTRAINT unique_signal_name_per_org UNIQUE (organization_id, name)
+);
+
+-- Indexes
+CREATE INDEX idx_signals_organization_id ON signals(organization_id);
+CREATE INDEX idx_signals_category ON signals(category);
+CREATE INDEX idx_signals_is_active ON signals(is_active);
+```
+
+**Job Signals Association**
+```sql
+CREATE TABLE job_signals (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    job_id UUID NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+    signal_id UUID NOT NULL REFERENCES signals(id) ON DELETE CASCADE,
+    
+    -- Override signal configuration for this job
+    weight_override INTEGER CHECK (weight_override >= 0 AND weight_override <= 100),
+    threshold_override INTEGER,
+    
+    -- Metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    
+    -- Constraints
+    CONSTRAINT unique_job_signal UNIQUE (job_id, signal_id)
+);
+
+-- Indexes
+CREATE INDEX idx_job_signals_job_id ON job_signals(job_id);
+CREATE INDEX idx_job_signals_signal_id ON job_signals(signal_id);
+```
+
+### Screening Results
+
+**Screening Results Table**
+```sql
+CREATE TABLE screening_results (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    application_id UUID NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+    
+    -- Overall Results
+    overall_score INTEGER NOT NULL CHECK (overall_score >= 0 AND overall_score <= 100),
+    passed BOOLEAN NOT NULL,
+    confidence DECIMAL(3,2), -- AI confidence in the result
+    
+    -- AI Processing
+    model_version VARCHAR(50),
+    processing_time_ms INTEGER,
+    reasoning TEXT,
+    
+    -- Signal Results (stored as JSONB for flexibility)
+    signal_scores JSONB NOT NULL,
+    
+    -- Review and Override
+    reviewed_by UUID REFERENCES users(id),
+    reviewed_at TIMESTAMP WITH TIME ZONE,
+    human_override BOOLEAN DEFAULT FALSE,
+    override_reason TEXT,
+    
+    -- Metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Indexes
+CREATE INDEX idx_screening_results_application_id ON screening_results(application_id);
+CREATE INDEX idx_screening_results_overall_score ON screening_results(overall_score);
+CREATE INDEX idx_screening_results_passed ON screening_results(passed);
+CREATE INDEX idx_screening_results_created_at ON screening_results(created_at);
+```
+
+**Individual Signal Results**
+```sql
+CREATE TABLE signal_results (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    screening_result_id UUID NOT NULL REFERENCES screening_results(id) ON DELETE CASCADE,
+    signal_id UUID NOT NULL REFERENCES signals(id),
+    
+    -- Result Data
+    score INTEGER NOT NULL CHECK (score >= 0 AND score <= 10),
+    weight INTEGER NOT NULL,
+    weighted_score DECIMAL(5,2) NOT NULL,
+    
+    -- AI Analysis
+    reasoning TEXT,
+    evidence JSONB, -- Specific evidence found in candidate profile
+    confidence DECIMAL(3,2),
+    
+    -- Metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Indexes
+CREATE INDEX idx_signal_results_screening_result_id ON signal_results(screening_result_id);
+CREATE INDEX idx_signal_results_signal_id ON signal_results(signal_id);
+CREATE INDEX idx_signal_results_score ON signal_results(score);
+```
+
+## Workflow Management
+
+### Workflows Schema
+
+**Workflows Table**
+```sql
+CREATE TABLE workflows (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    
+    -- Workflow Definition
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    version INTEGER DEFAULT 1,
+    
+    -- Configuration
+    trigger_conditions JSONB NOT NULL,
+    workflow_definition JSONB NOT NULL, -- Node graph definition
+    
+    -- Status
+    is_active BOOLEAN DEFAULT TRUE,
+    is_template BOOLEAN DEFAULT FALSE,
+    
+    -- Usage Statistics
+    execution_count INTEGER DEFAULT 0,
+    success_rate DECIMAL(5,4),
+    average_duration_ms INTEGER,
+    
+    -- Metadata
+    created_by UUID NOT NULL REFERENCES users(id),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    
+    -- Constraints
+    CONSTRAINT unique_workflow_name_per_org UNIQUE (organization_id, name, version)
+);
+
+-- Indexes
+CREATE INDEX idx_workflows_organization_id ON workflows(organization_id);
+CREATE INDEX idx_workflows_is_active ON workflows(is_active);
+CREATE INDEX idx_workflows_created_by ON workflows(created_by);
+```
+
+**Workflow Executions**
+```sql
+CREATE TABLE workflow_executions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    workflow_id UUID NOT NULL REFERENCES workflows(id),
+    application_id UUID REFERENCES applications(id), -- Trigger context
+    
+    -- Execution Status
+    status VARCHAR(50) DEFAULT 'running', -- running, completed, failed, cancelled
+    current_node_id VARCHAR(100),
+    
+    -- Execution Data
+    input_data JSONB,
+    output_data JSONB,
+    execution_context JSONB,
+    
+    -- Performance
+    started_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    completed_at TIMESTAMP WITH TIME ZONE,
+    duration_ms INTEGER,
+    
+    -- Error Handling
+    error_message TEXT,
+    error_details JSONB,
+    retry_count INTEGER DEFAULT 0,
+    
+    -- Metadata
+    triggered_by UUID REFERENCES users(id),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Indexes
+CREATE INDEX idx_workflow_executions_workflow_id ON workflow_executions(workflow_id);
+CREATE INDEX idx_workflow_executions_application_id ON workflow_executions(application_id);
+CREATE INDEX idx_workflow_executions_status ON workflow_executions(status);
+CREATE INDEX idx_workflow_executions_started_at ON workflow_executions(started_at);
+```
+
+**Node Executions**
+```sql
+CREATE TABLE node_executions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    workflow_execution_id UUID NOT NULL REFERENCES workflow_executions(id) ON DELETE CASCADE,
+    
+    -- Node Information
+    node_id VARCHAR(100) NOT NULL,
+    node_type VARCHAR(50) NOT NULL,
+    node_name VARCHAR(255),
+    
+    -- Execution
+    status VARCHAR(50) DEFAULT 'pending', -- pending, running, completed, failed, skipped
+    input_data JSONB,
+    output_data JSONB,
+    
+    -- Performance
+    started_at TIMESTAMP WITH TIME ZONE,
+    completed_at TIMESTAMP WITH TIME ZONE,
+    duration_ms INTEGER,
+    
+    -- Error Handling
+    error_message TEXT,
+    retry_count INTEGER DEFAULT 0,
+    
+    -- Metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Indexes
+CREATE INDEX idx_node_executions_workflow_execution_id ON node_executions(workflow_execution_id);
+CREATE INDEX idx_node_executions_node_id ON node_executions(node_id);
+CREATE INDEX idx_node_executions_status ON node_executions(status);
+```
+
+## Technical Interview Schema
+
+### Interview Management
+
+**Interviews Table**
+```sql
+CREATE TABLE interviews (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    application_id UUID NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+    
+    -- Interview Details
+    interview_type VARCHAR(50) NOT NULL, -- phone_screen, technical, onsite, final
+    title VARCHAR(255),
+    description TEXT,
+    
+    -- Scheduling
+    scheduled_at TIMESTAMP WITH TIME ZONE,
+    duration_minutes INTEGER DEFAULT 60,
+    timezone VARCHAR(50),
+    
+    -- Location/Platform
+    location VARCHAR(255),
+    meeting_url VARCHAR(500),
+    meeting_id VARCHAR(255),
+    
+    -- Participants
+    interviewer_ids UUID[] DEFAULT '{}',
+    
+    -- Status
+    status VARCHAR(50) DEFAULT 'scheduled', -- scheduled, in_progress, completed, cancelled, no_show
+    
+    -- Results
+    overall_rating INTEGER CHECK (overall_rating >= 1 AND overall_rating <= 5),
+    recommendation VARCHAR(50), -- strong_hire, hire, no_hire, strong_no_hire
+    
+    -- Metadata
+    created_by UUID NOT NULL REFERENCES users(id),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Indexes
+CREATE INDEX idx_interviews_application_id ON interviews(application_id);
+CREATE INDEX idx_interviews_scheduled_at ON interviews(scheduled_at);
+CREATE INDEX idx_interviews_status ON interviews(status);
+CREATE INDEX idx_interviews_interview_type ON interviews(interview_type);
+```
+
+**Code Review Sessions**
+```sql
+CREATE TABLE code_review_sessions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    interview_id UUID NOT NULL REFERENCES interviews(id) ON DELETE CASCADE,
+    
+    -- Session Configuration
+    scenario_id VARCHAR(100) NOT NULL,
+    scenario_title VARCHAR(255),
+    scenario_description TEXT,
+    
+    -- Code Review Data
+    repository_url VARCHAR(500),
+    pull_request_number INTEGER,
+    code_files JSONB, -- Files and content for review
+    
+    -- Candidate Responses
+    candidate_comments JSONB, -- Comments made by candidate
+    candidate_observations TEXT[],
+    candidate_suggestions TEXT[],
+    
+    -- AI Analysis
+    ai_evaluation JSONB,
+    ai_score INTEGER CHECK (ai_score >= 0 AND ai_score <= 100),
+    ai_reasoning TEXT,
+    
+    -- Session Metrics
+    time_spent_minutes INTEGER,
+    issues_identified INTEGER,
+    false_positives INTEGER,
+    
+    -- Status
+    status VARCHAR(50) DEFAULT 'in_progress', -- in_progress, completed, abandoned
+    completed_at TIMESTAMP WITH TIME ZONE,
+    
+    -- Metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Indexes
+CREATE INDEX idx_code_review_sessions_interview_id ON code_review_sessions(interview_id);
+CREATE INDEX idx_code_review_sessions_scenario_id ON code_review_sessions(scenario_id);
+CREATE INDEX idx_code_review_sessions_ai_score ON code_review_sessions(ai_score);
+```
+
+## Integration and External Data
+
+### GitHub Integration
+
+**GitHub Profiles**
+```sql
+CREATE TABLE github_profiles (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    candidate_id UUID NOT NULL REFERENCES candidates(id) ON DELETE CASCADE,
+    
+    -- GitHub Data
+    github_id INTEGER NOT NULL,
+    username VARCHAR(100) NOT NULL,
+    name VARCHAR(255),
+    bio TEXT,
+    location VARCHAR(255),
+    
+    -- Profile Stats
+    public_repos INTEGER DEFAULT 0,
+    followers INTEGER DEFAULT 0,
+    following INTEGER DEFAULT 0,
+    
+    -- Activity Metrics
+    total_contributions INTEGER DEFAULT 0,
+    contributions_last_year INTEGER DEFAULT 0,
+    longest_streak INTEGER DEFAULT 0,
+    current_streak INTEGER DEFAULT 0,
+    
+    -- Language Statistics
+    primary_language VARCHAR(50),
+    languages JSONB DEFAULT '{}', -- Language usage statistics
+    
+    -- Repository Analysis
+    starred_repos INTEGER DEFAULT 0,
+    forked_repos INTEGER DEFAULT 0,
+    original_repos INTEGER DEFAULT 0,
+    
+    -- Sync Status
+    last_synced_at TIMESTAMP WITH TIME ZONE,
+    sync_status VARCHAR(50) DEFAULT 'pending',
+    
+    -- Metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    
+    -- Constraints
+    CONSTRAINT unique_github_id UNIQUE (github_id),
+    CONSTRAINT unique_candidate_github UNIQUE (candidate_id)
+);
+
+-- Indexes
+CREATE INDEX idx_github_profiles_candidate_id ON github_profiles(candidate_id);
+CREATE INDEX idx_github_profiles_username ON github_profiles(username);
+CREATE INDEX idx_github_profiles_contributions ON github_profiles(contributions_last_year);
+CREATE INDEX idx_github_profiles_primary_language ON github_profiles(primary_language);
+```
+
+### ATS Integration
+
+**External System Mappings**
+```sql
+CREATE TABLE external_mappings (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    
+    -- System Information
+    external_system VARCHAR(100) NOT NULL, -- greenhouse, workable, ashby
+    external_id VARCHAR(255) NOT NULL,
+    
+    -- Internal Mapping
+    internal_type VARCHAR(50) NOT NULL, -- candidate, job, application
+    internal_id UUID NOT NULL,
+    
+    -- Sync Configuration
+    sync_enabled BOOLEAN DEFAULT TRUE,
+    last_synced_at TIMESTAMP WITH TIME ZONE,
+    sync_status VARCHAR(50) DEFAULT 'pending',
+    
+    -- Metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    
+    -- Constraints
+    CONSTRAINT unique_external_mapping UNIQUE (external_system, external_id),
+    CONSTRAINT unique_internal_mapping UNIQUE (internal_type, internal_id, external_system)
+);
+
+-- Indexes
+CREATE INDEX idx_external_mappings_organization_id ON external_mappings(organization_id);
+CREATE INDEX idx_external_mappings_external_system ON external_mappings(external_system);
+CREATE INDEX idx_external_mappings_internal_type ON external_mappings(internal_type);
+CREATE INDEX idx_external_mappings_internal_id ON external_mappings(internal_id);
+```
+
+## Analytics and Reporting
+
+### Activity Tracking
+
+**Activity Logs**
+```sql
+CREATE TABLE activity_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    
+    -- Actor Information
+    user_id UUID REFERENCES users(id),
+    user_email VARCHAR(255),
+    
+    -- Action Details
+    action VARCHAR(100) NOT NULL,
+    resource_type VARCHAR(50) NOT NULL,
+    resource_id UUID,
+    
+    -- Context
+    details JSONB DEFAULT '{}',
+    ip_address INET,
+    user_agent TEXT,
+    
+    -- Metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Indexes (with partitioning considerations)
+CREATE INDEX idx_activity_logs_organization_id ON activity_logs(organization_id);
+CREATE INDEX idx_activity_logs_user_id ON activity_logs(user_id);
+CREATE INDEX idx_activity_logs_action ON activity_logs(action);
+CREATE INDEX idx_activity_logs_resource ON activity_logs(resource_type, resource_id);
+CREATE INDEX idx_activity_logs_created_at ON activity_logs(created_at);
+```
+
+## Performance Optimizations
+
+### Indexing Strategy
+
+**Composite Indexes for Common Queries**
+```sql
+-- Candidate search with filters
+CREATE INDEX idx_candidates_search_filters ON candidates(
+    organization_id, 
+    status, 
+    years_experience, 
+    location
+) WHERE deleted_at IS NULL;
+
+-- Application pipeline queries
+CREATE INDEX idx_applications_pipeline ON applications(
+    job_id, 
+    status, 
+    screening_score DESC, 
+    applied_at DESC
+);
+
+-- Screening results analysis
+CREATE INDEX idx_screening_results_analysis ON screening_results(
+    created_at, 
+    passed, 
+    overall_score
+) INCLUDE (application_id);
+
+-- Workflow execution monitoring
+CREATE INDEX idx_workflow_executions_monitoring ON workflow_executions(
+    workflow_id, 
+    status, 
+    started_at DESC
+) INCLUDE (duration_ms, error_message);
+```
+
+### Partitioning Strategy
+
+**Time-Based Partitioning for Large Tables**
+```sql
+-- Partition activity_logs by month
+CREATE TABLE activity_logs_y2024m01 PARTITION OF activity_logs
+FOR VALUES FROM ('2024-01-01') TO ('2024-02-01');
+
+CREATE TABLE activity_logs_y2024m02 PARTITION OF activity_logs
+FOR VALUES FROM ('2024-02-01') TO ('2024-03-01');
+
+-- Partition screening_results by quarter
+CREATE TABLE screening_results_y2024q1 PARTITION OF screening_results
+FOR VALUES FROM ('2024-01-01') TO ('2024-04-01');
+```
+
+### Query Optimization
+
+**Materialized Views for Analytics**
+```sql
+-- Candidate pipeline metrics
+CREATE MATERIALIZED VIEW candidate_pipeline_metrics AS
+SELECT 
+    j.organization_id,
+    j.id as job_id,
+    j.title as job_title,
+    COUNT(a.id) as total_applications,
+    COUNT(CASE WHEN a.screening_passed THEN 1 END) as passed_screening,
+    COUNT(CASE WHEN a.status = 'interview' THEN 1 END) as in_interview,
+    COUNT(CASE WHEN a.decision = 'hired' THEN 1 END) as hired,
+    AVG(a.screening_score) as avg_screening_score,
+    DATE_TRUNC('week', a.applied_at) as week
+FROM jobs j
+LEFT JOIN applications a ON j.id = a.job_id
+WHERE j.deleted_at IS NULL
+GROUP BY j.organization_id, j.id, j.title, DATE_TRUNC('week', a.applied_at);
+
+-- Refresh schedule
+CREATE INDEX idx_candidate_pipeline_metrics_org_week ON candidate_pipeline_metrics(organization_id, week);
+```
+
+## Data Integrity and Constraints
+
+### Business Logic Constraints
+
+**Application Business Rules**
+```sql
+-- Ensure screening score is set when screening is completed
+ALTER TABLE applications ADD CONSTRAINT check_screening_completion
+CHECK (
+    (screening_completed_at IS NULL AND screening_score IS NULL AND screening_passed IS NULL) OR
+    (screening_completed_at IS NOT NULL AND screening_score IS NOT NULL AND screening_passed IS NOT NULL)
+);
+
+-- Ensure decision date is set when decision is made
+ALTER TABLE applications ADD CONSTRAINT check_decision_completion
+CHECK (
+    (decision IS NULL AND decision_made_at IS NULL) OR
+    (decision IS NOT NULL AND decision_made_at IS NOT NULL)
+);
+```
+
+**Signal Configuration Validation**
+```sql
+-- Ensure signal weights are reasonable
+ALTER TABLE signals ADD CONSTRAINT check_signal_weight
+CHECK (weight >= 0 AND weight <= 100);
+
+-- Ensure scoring rubric is properly structured
+ALTER TABLE signals ADD CONSTRAINT check_scoring_rubric
+CHECK (
+    scoring_rubric ? 'strongYes' AND
+    scoring_rubric ? 'yes' AND
+    scoring_rubric ? 'no' AND
+    scoring_rubric ? 'hardNo'
+);
+```
+
+### Audit Trail Implementation
+
+**Trigger-Based Audit Trail**
+```sql
+-- Create audit table
+CREATE TABLE audit_trail (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    table_name VARCHAR(100) NOT NULL,
+    record_id UUID NOT NULL,
+    operation VARCHAR(10) NOT NULL, -- INSERT, UPDATE, DELETE
+    old_values JSONB,
+    new_values JSONB,
+    changed_by UUID,
+    changed_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Audit trigger function
+CREATE OR REPLACE FUNCTION audit_trigger_function()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        INSERT INTO audit_trail (table_name, record_id, operation, new_values, changed_by)
+        VALUES (TG_TABLE_NAME, NEW.id, TG_OP, to_jsonb(NEW), NEW.updated_by);
+        RETURN NEW;
+    ELSIF TG_OP = 'UPDATE' THEN
+        INSERT INTO audit_trail (table_name, record_id, operation, old_values, new_values, changed_by)
+        VALUES (TG_TABLE_NAME, NEW.id, TG_OP, to_jsonb(OLD), to_jsonb(NEW), NEW.updated_by);
+        RETURN NEW;
+    ELSIF TG_OP = 'DELETE' THEN
+        INSERT INTO audit_trail (table_name, record_id, operation, old_values, changed_by)
+        VALUES (TG_TABLE_NAME, OLD.id, TG_OP, to_jsonb(OLD), OLD.updated_by);
+        RETURN OLD;
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Apply audit triggers to sensitive tables
+CREATE TRIGGER candidates_audit_trigger
+    AFTER INSERT OR UPDATE OR DELETE ON candidates
+    FOR EACH ROW EXECUTE FUNCTION audit_trigger_function();
+```
+
+This database design provides a robust foundation for Cook'd's recruiting platform, ensuring data integrity, performance, and scalability while supporting complex AI-powered workflows and integrations.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="AI Integration" icon="brain" href="/technical/ai-integration">
+    Learn about AI service architecture and implementation details
+  </Card>
+  <Card title="Architecture Overview" icon="building" href="/technical/architecture-overview">
+    Return to the high-level system architecture overview
+  </Card>
+</CardGroup>

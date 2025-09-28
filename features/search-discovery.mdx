@@ -1,0 +1,310 @@
+---
+title: "Search & Discovery"
+description: "Advanced candidate search and filtering with semantic capabilities and comprehensive filtering"
+---
+
+# Search & Discovery
+
+Cook'd's search system provides sophisticated candidate discovery capabilities with semantic search, 22 comprehensive filter categories, and intelligent matching algorithms to help you find the perfect candidates efficiently.
+
+## Search Architecture
+
+### Advanced Search Capabilities
+
+**Multi-Modal Search**
+Cook'd combines multiple search approaches for comprehensive candidate discovery:
+
+- **Semantic Search**: Natural language queries converted to structured searches
+- **Boolean Logic**: Complex AND/OR filter combinations for precise targeting
+- **Fuzzy Matching**: Find candidates with similar but not exact qualifications
+- **Real-Time Results**: Instant search with pagination and intelligent sorting
+
+**Search Performance**
+- **Indexed Database**: Optimized database indexes for fast query performance
+- **Caching Layer**: Intelligent caching for frequently accessed searches
+- **Pagination**: Efficient handling of large result sets
+- **Real-Time Updates**: Search results update as new candidates are added
+
+### Semantic Search Engine
+
+**Natural Language Processing**
+Transform natural language queries into structured database searches:
+
+```typescript
+// Example semantic query transformation
+const query = "Senior React developers with startup experience in San Francisco";
+
+// Parsed into structured filters:
+{
+  experience: { min: 5, technologies: ["React"] },
+  companyType: ["startup"],
+  location: ["San Francisco", "SF Bay Area"],
+  seniority: ["senior", "staff", "principal"]
+}
+```
+
+**Query Intelligence**
+- **Intent Recognition**: Understand what recruiters are looking for
+- **Synonym Expansion**: Automatically include related terms and technologies
+- **Context Awareness**: Consider role context and industry standards
+- **Learning System**: Improve query understanding based on search patterns
+
+## Filter Categories
+
+Cook'd provides 22 comprehensive filter categories for precise candidate targeting:
+
+### Technical Filters
+
+**Programming Languages & Technologies**
+<Columns cols={2}>
+  <Card title="Languages" icon="code">
+    JavaScript, Python, Java, Go, Rust, TypeScript, C++, C#, PHP, Ruby
+  </Card>
+  <Card title="Frameworks" icon="layer-group">
+    React, Angular, Vue.js, Django, Rails, Spring, Express, Laravel, .NET
+  </Card>
+  <Card title="Databases" icon="database">
+    PostgreSQL, MySQL, MongoDB, Redis, Elasticsearch, Cassandra, DynamoDB
+  </Card>
+  <Card title="Cloud & DevOps" icon="cloud">
+    AWS, Google Cloud, Azure, Docker, Kubernetes, Terraform, Jenkins, CI/CD
+  </Card>
+</Columns>
+
+### Experience Filters
+
+**Professional Background**
+- **Years of Experience**: Total experience and technology-specific experience
+- **Job Titles**: Current and previous role titles with fuzzy matching
+- **Company Tenure**: Length of stay at previous companies
+- **Career Progression**: Promotion patterns and responsibility growth
+- **Industry Experience**: Sector-specific knowledge and domain expertise
+
+**Company History**
+- **Company Size**: Startup (<50), Scale-up (50-500), Enterprise (500+)
+- **Company Stage**: Seed, Series A-D, Late Stage, Public, Acquired
+- **Company Type**: Tech, Non-tech, Consulting, Agency, Product, Service
+- **Notable Companies**: FAANG, Unicorns, YC Portfolio, Top Tech Companies
+
+### Education & Credentials
+
+**Educational Background**
+- **Degree Level**: High School, Bachelor's, Master's, PhD, Bootcamp
+- **Field of Study**: Computer Science, Engineering, Mathematics, Physics
+- **Institution Tier**: Top 10, Top 50, Top 100, International, Bootcamps
+- **Graduation Year**: Recent graduates vs. experienced professionals
+
+**Certifications & Achievements**
+- **Professional Certifications**: AWS, Google Cloud, Microsoft Azure, Kubernetes
+- **Academic Honors**: Dean's List, Magna Cum Laude, Research Publications
+- **Competition Results**: Hackathons, Programming Contests, Math Olympiad
+- **Open Source**: GitHub contributions, maintainer status, popular repositories
+
+### GitHub Integration
+
+**Code Analysis**
+- **Contribution Frequency**: Daily, weekly, monthly commit patterns
+- **Repository Quality**: Stars, forks, documentation quality
+- **Language Diversity**: Number of programming languages used
+- **Project Types**: Personal projects, contributions, work repositories
+
+**Community Engagement**
+- **Pull Request Activity**: Number and quality of pull requests
+- **Issue Participation**: Bug reports, feature requests, discussions
+- **Code Review**: Participation in code review processes
+- **Documentation**: README quality, wiki contributions, technical writing
+
+### Location & Availability
+
+**Geographic Filters**
+- **Current Location**: City, state, country, timezone
+- **Relocation Willingness**: Open to relocation, specific cities only
+- **Remote Preferences**: Remote-only, hybrid, on-site, flexible
+- **Commute Distance**: Willing to commute within X miles/km
+
+**Work Authorization**
+- **US Work Authorization**: Citizen, Green Card, H1B, L1, O1, TN, F1 OPT
+- **International**: EU work authorization, Canadian work permit
+- **Visa Sponsorship**: Requires sponsorship, has existing authorization
+- **Security Clearance**: Active clearance, clearance eligible
+
+### Compensation & Benefits
+
+**Salary Expectations**
+- **Current Salary**: Self-reported or estimated compensation
+- **Salary Expectations**: Desired compensation range
+- **Equity Preferences**: Equity-heavy vs. cash-heavy compensation
+- **Benefits Priorities**: Health insurance, retirement, PTO, learning budget
+
+### Soft Skills & Culture
+
+**Communication & Leadership**
+- **Management Experience**: Team size, management tenure
+- **Mentoring**: Formal mentoring programs, informal mentoring
+- **Public Speaking**: Conference talks, meetup presentations
+- **Writing**: Technical blogs, documentation, thought leadership
+
+**Cultural Fit Indicators**
+- **Company Values Alignment**: Mission-driven, impact-focused, growth-oriented
+- **Work Style**: Collaborative, independent, structured, flexible
+- **Learning Orientation**: Continuous learner, early adopter, technology enthusiast
+- **Career Goals**: Individual contributor, management track, entrepreneurial
+
+## Advanced Features
+
+### Saved Searches
+
+**Reusable Search Configurations**
+- **Named Searches**: Save complex filter combinations with descriptive names
+- **Search Templates**: Create templates for common recruiting scenarios
+- **Team Sharing**: Share successful searches across recruiting team
+- **Search Alerts**: Get notified when new candidates match saved searches
+
+**Popular Saved Searches**
+```typescript
+const savedSearches = [
+  {
+    name: "Senior Frontend Engineers - SF",
+    filters: {
+      experience: { min: 5, technologies: ["React", "TypeScript"] },
+      location: ["San Francisco", "Bay Area"],
+      workAuth: ["US Authorized"],
+      github: { minContributions: 100 }
+    }
+  },
+  {
+    name: "ML Engineers - Remote",
+    filters: {
+      experience: { min: 3, technologies: ["Python", "TensorFlow", "PyTorch"] },
+      education: { degree: ["Masters", "PhD"], field: ["CS", "Math", "Stats"] },
+      remote: true,
+      github: { hasMLProjects: true }
+    }
+  }
+];
+```
+
+### Search Presets
+
+**Common Recruiting Scenarios**
+Cook'd provides pre-built search presets for typical recruiting needs:
+
+**Engineering Presets**
+- **"Senior React Developers"**: 5+ years React, modern frontend stack
+- **"Full-Stack Engineers"**: Frontend + backend experience, database knowledge
+- **"DevOps Engineers"**: Cloud platforms, containerization, CI/CD experience
+- **"Data Scientists"**: Python/R, ML frameworks, statistics background
+
+**Product & Design Presets**
+- **"Product Managers"**: PM experience, technical background, user focus
+- **"UX Designers"**: Design portfolio, user research, prototyping tools
+- **"Growth Marketers"**: Performance marketing, analytics, A/B testing
+
+### Candidate Matching
+
+**Similarity Scoring**
+- **Profile Similarity**: Find candidates similar to your best performers
+- **Skill Overlap**: Calculate percentage match for required skills
+- **Experience Relevance**: Weight experience based on role requirements
+- **Cultural Fit Prediction**: Predict cultural alignment based on background
+
+**Recommendation Engine**
+```typescript
+interface CandidateMatch {
+  candidateId: string;
+  matchScore: number; // 0-100
+  matchReasons: {
+    skills: { score: number; matches: string[] };
+    experience: { score: number; relevantYears: number };
+    education: { score: number; relevantDegrees: string[] };
+    companies: { score: number; relevantCompanies: string[] };
+  };
+  gaps: string[]; // Areas where candidate doesn't match
+  strengths: string[]; // Areas where candidate exceeds requirements
+}
+```
+
+### Export Capabilities
+
+**Data Export Options**
+- **CSV Export**: Export search results with customizable columns
+- **ATS Integration**: Direct export to Greenhouse, Workable, Ashby
+- **Email Lists**: Export contact information for outreach campaigns
+- **Reporting**: Generate candidate pipeline reports and analytics
+
+**Bulk Operations**
+- **Bulk Shortlisting**: Add multiple candidates to shortlists
+- **Batch Outreach**: Send personalized emails to multiple candidates
+- **Pipeline Management**: Move multiple candidates through stages
+- **Tag Management**: Apply tags to multiple candidates simultaneously
+
+## Search Optimization
+
+### Query Optimization
+
+**Effective Search Strategies**
+1. **Start Broad**: Begin with general criteria and narrow down
+2. **Use Semantic Search**: Leverage natural language for exploratory searches
+3. **Combine Filters**: Use multiple filter types for precision
+4. **Save Successful Searches**: Build a library of effective search patterns
+
+**Search Performance Tips**
+- **Filter Order**: Apply most selective filters first
+- **Boolean Logic**: Use AND for requirements, OR for alternatives
+- **Fuzzy Matching**: Enable for broader candidate discovery
+- **Regular Updates**: Refresh searches as market conditions change
+
+### Market Intelligence
+
+**Search Analytics**
+- **Candidate Availability**: Track candidate response rates by criteria
+- **Market Saturation**: Understand competition for specific skill sets
+- **Salary Trends**: Monitor compensation expectations by role and location
+- **Skill Demand**: Identify trending technologies and skills
+
+**Competitive Intelligence**
+- **Talent Pools**: Understand where top talent is concentrated
+- **Company Movements**: Track talent flow between companies
+- **Skill Evolution**: Monitor how skill requirements change over time
+- **Geographic Trends**: Identify emerging talent hubs and remote work patterns
+
+## Best Practices
+
+### Search Strategy
+
+**Effective Candidate Discovery**
+1. **Multi-Modal Approach**: Combine semantic search with structured filters
+2. **Iterative Refinement**: Start broad and progressively narrow criteria
+3. **Regular Calibration**: Adjust search criteria based on market feedback
+4. **Team Collaboration**: Share successful searches and learn from colleagues
+
+### Filter Optimization
+
+**Balanced Filtering**
+- **Essential vs. Nice-to-Have**: Distinguish between requirements and preferences
+- **Market Reality**: Adjust expectations based on candidate availability
+- **Inclusive Criteria**: Avoid unnecessarily restrictive filters
+- **Regular Review**: Update filters based on successful hires
+
+### Performance Monitoring
+
+**Search Effectiveness**
+- **Response Rates**: Track candidate response rates by search criteria
+- **Quality Metrics**: Monitor interview pass rates from different searches
+- **Time to Fill**: Measure how search strategy affects hiring speed
+- **Cost per Hire**: Understand the efficiency of different search approaches
+
+<Note>
+**Pro Tip**: Use semantic search for exploration and discovery, then refine with structured filters for precision. Save your most effective searches and share them with your team.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Best Practices" icon="lightbulb" href="/best-practices/search-optimization">
+    Learn advanced search optimization strategies
+  </Card>
+  <Card title="Configuration" icon="gear" href="/configuration/integrations">
+    Set up integrations to enhance your search capabilities
+  </Card>
+</CardGroup>
